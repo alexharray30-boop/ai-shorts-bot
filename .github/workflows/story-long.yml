@@ -3,8 +3,8 @@ name: Kismat Kahaniyan - Long Video (Poori Kahani)
 # Tue / Thu / Sat: uploads the next "Poori Kahani" (all 10 parts of a suspense story in one 16:9 video).
 
 on:
-  schedule:
-    - cron: "0 14 * * 6"   # Saturday 14:00 UTC = 7 PM Pakistan (was 3 a week, too few views)
+  # paused: channel switched to Pakistan facts (Dec 2026)
+  #- cron: "0 14 * * 6"   # Saturday 14:00 UTC = 7 PM Pakistan (was 3 a week, too few views)
   workflow_dispatch:
 
 permissions:

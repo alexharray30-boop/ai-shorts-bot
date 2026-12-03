@@ -4,9 +4,8 @@ name: AI Adventure Kids - Long Videos (4K, TV)
 # counting, odd one out - rotating) and uploads it to the kids channel.
 
 on:
-  schedule:
-    # paused (no views); run by hand from Actions if wanted
-    # - cron: "0 13 * * 1,3,5"
+  # paused (no views); run by hand from Actions if wanted
+  # - cron: "0 13 * * 1,3,5"
   workflow_dispatch:
     inputs:
       format:

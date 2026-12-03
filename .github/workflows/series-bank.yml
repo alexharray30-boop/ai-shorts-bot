@@ -6,8 +6,8 @@ name: Kismat Kahaniyan - Make Suspense Series Bank
 # the long videos). When a story's last part is made, its "Poori Kahani" long video goes to "series-long-bank".
 
 on:
-  schedule:
-    - cron: "30 1 * * *"   # every day 01:30 UTC (Cloudflare's free allowance resets at 00:00 UTC)
+  # paused: channel switched to Pakistan facts (Dec 2026)
+  #- cron: "30 1 * * *"   # every day 01:30 UTC (Cloudflare's free allowance resets at 00:00 UTC)
   workflow_dispatch:
     inputs:
       max:

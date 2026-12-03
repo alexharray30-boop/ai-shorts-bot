@@ -198,7 +198,7 @@ def upload(yt, path, meta):
             "title": meta["title"][:100],
             "description": meta["description"][:4900],
             "tags": fit_tags(meta["tags"]),
-            "categoryId": "27" if (meta.get("made_for_kids") or (pk_channel and meta.get("channel") != "story" and CHANNEL != "story")) else "24",  # Education / Entertainment
+            "categoryId": "27" if (meta.get("made_for_kids") or meta.get("format") == "pkfacts" or (pk_channel and meta.get("channel") != "story" and CHANNEL != "story")) else "24",  # Education / Entertainment
             "defaultLanguage": meta.get("lang") or ("ur" if pk_channel else "en"),
             "defaultAudioLanguage": meta.get("lang") or ("ur" if pk_channel else "en"),
         },
@@ -916,7 +916,9 @@ def make_kids(workdir, final, history, fmt):
     import traceback
     import kids
     engine = kids
-    if CHANNEL == "story":
+    if CHANNEL == "story" and os.getenv("STORY_ENGINE") == "pakfacts":  # Kismat channel, now Pakistan facts
+        import pakfacts as engine
+    elif CHANNEL == "story":
         import story as engine
     elif CHANNEL == "pk":
         import pk as engine

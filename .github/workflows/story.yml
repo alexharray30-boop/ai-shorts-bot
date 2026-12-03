@@ -1,4 +1,4 @@
-name: Kismat Kahaniyan (Daily videos channel)
+name: Pakistan Facts (former Kismat Kahaniyan) - daily Short
 
 on:
   schedule:
@@ -29,6 +29,7 @@ jobs:
     timeout-minutes: 40
     env:
       CHANNEL: story
+      STORY_ENGINE: pakfacts   # channel switched to Pakistan facts (Dec 2026)
       YT3_CLIENT_ID: ${{ secrets.YT3_CLIENT_ID }}
       YT3_CLIENT_SECRET: ${{ secrets.YT3_CLIENT_SECRET }}
       YT3_REFRESH_TOKEN: ${{ secrets.YT3_REFRESH_TOKEN }}
@@ -77,29 +78,8 @@ jobs:
             python bot/main.py --force --format "${{ inputs.format }}"
             exit 0
           fi
-          # 1) next suspense series part, strictly in order (s01p01, s01p02, ...)
-          NEXT=$(gh release view series-bank --json assets -q '[.assets[].name | select(endswith(".mp4"))] | sort | .[0] // empty' 2>/dev/null || true)
-          if [ -n "$NEXT" ]; then
-            echo "Uploading series part: $NEXT"
-            mkdir -p dl
-            gh release download series-bank -p "$NEXT" -p "${NEXT%.mp4}.json" -D dl --clobber
-            python bot/main.py --force --video "dl/$NEXT" --meta "dl/${NEXT%.mp4}.json"
-            gh release delete-asset series-bank "$NEXT" -y
-            gh release delete-asset series-bank "${NEXT%.mp4}.json" -y || true
-            exit 0
-          fi
-          # 2) otherwise the next ready-made single story, if any
-          NEXT=$(gh release view story-bank --json assets -q '[.assets[].name | select(endswith(".mp4"))] | sort | .[0] // empty' 2>/dev/null || true)
-          if [ -n "$NEXT" ]; then
-            echo "Uploading from story bank: $NEXT"
-            mkdir -p dl
-            gh release download story-bank -p "$NEXT" -p "${NEXT%.mp4}.json" -D dl --clobber
-            python bot/main.py --force --video "dl/$NEXT" --meta "dl/${NEXT%.mp4}.json"
-            gh release delete-asset story-bank "$NEXT" -y
-            gh release delete-asset story-bank "${NEXT%.mp4}.json" -y || true
-          else
-            echo "No ready-made video in the banks - skipping (live rendering would use the Cloudflare allowance)."
-          fi
+          # always a fresh Pakistan facts Short (the old story banks are no longer used)
+          python bot/main.py --force
 
       - name: Keep the video for 3 days (Actions -> run -> Artifacts)
         if: steps.check.outputs.due == 'true' && always()
