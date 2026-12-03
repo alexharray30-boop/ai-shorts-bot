@@ -746,6 +746,8 @@ def main():
     ap.add_argument("--bank-used", help="folder of .json files of videos already in the bank (to avoid repeats)")
     ap.add_argument("--video", help="upload this ready-made mp4 (needs --meta)")
     ap.add_argument("--meta")
+    ap.add_argument("--channel-long", action="store_true",
+                    help="8+ minute video for the Urdu Qaida (KIDS_ENGINE=qaida) or Pakistan Facts (STORY_ENGINE=pakfacts) channel")
     ap.add_argument("--pk-long", action="store_true", help="make the ~8 minute Islamic Quiz (Dimagh Lagao)")
     ap.add_argument("--deen-long", action="store_true", help="make the ~8 minute Islamic video (Deen channel)")
     ap.add_argument("--long", nargs="?", const="auto",
@@ -786,6 +788,27 @@ def main():
     if args.video:
         meta = json.loads(pathlib.Path(args.meta).read_text(encoding="utf-8"))
         vid = upload(yt, pathlib.Path(args.video), meta)
+        record_upload(history, meta, vid)
+        return
+
+    # ---- 8+ minute video: Urdu Qaida or Pakistan Facts channel (2 a week) ----
+    if args.channel_long:
+        if os.getenv("KIDS_ENGINE") == "qaida":
+            import qaida as engine
+        elif os.getenv("STORY_ENGINE") == "pakfacts":
+            import pakfacts as engine
+        else:
+            sys.exit("--channel-long needs KIDS_ENGINE=qaida or STORY_ENGINE=pakfacts")
+        stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%d-%H%M%S")
+        workdir = OUT / f"chlong-{stamp}"
+        workdir.mkdir(parents=True, exist_ok=True)
+        final = OUT / f"long-{stamp}.mp4"
+        meta = engine.make_long(sys.modules[__name__], workdir, final, history)
+        (workdir / "meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
+        log(f"long video ready: {meta['title']} ({probe_duration(final):.0f}s)")
+        if args.dry_run:
+            return
+        vid = upload(yt, final, meta)
         record_upload(history, meta, vid)
         return
 

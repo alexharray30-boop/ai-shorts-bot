@@ -745,13 +745,13 @@ LONG_INFO = {
 }
 
 
-def intro(workdir, final, lines, voice):
+def intro(workdir, final, lines, voice, banner=None):
     pal = FORCE_PAL
     sc = Scene(workdir, pal)
     acc = pal[2] if pal[2] != (255, 255, 255) else (250, 204, 21)
     l1 = big_text(lines[0], M.S(230), stroke=M.S(16))
     l2 = big_text(lines[1], M.S(300), color=acc, stroke=M.S(18))
-    play = text_banner(STYLE.get("play", "LET'S PLAY!"), M.S(140), (255, 255, 255), (30, 30, 60))
+    play = text_banner(banner or STYLE.get("play", "LET'S PLAY!"), M.S(140), (255, 255, 255), (30, 30, 60))
     sc.fx_at("whoosh", 0, 0.9)
     sc.fx_at("yay", 0.5, 0.6)
     sc.say(voice, 0.3, "intro", max_len=M.D - 0.5)
@@ -786,6 +786,7 @@ def pick_long(workdir, final, history, fn, rounds=None):
     n = rounds or ROUNDS
     old_d = M.D
     clips, badges, metas = [], [], []
+    outro_clip = None
     try:
         M.D = 3.0
         iw = workdir / "intro"
@@ -803,6 +804,13 @@ def pick_long(workdir, final, history, fn, rounds=None):
             clips.append(rw / "round.mp4")
             badges.append(badge(f"{r + 1} / {n}", rw / "badge.png") and rw / "badge.png")
             M.log(f"round {r + 1}/{n} done: {m['key']}")
+        if STYLE.get("outro"):  # e.g. "Subscribe karein, doston ko share karein"
+            ow = workdir / "outro"
+            ow.mkdir(exist_ok=True)
+            ol, ov, ob = STYLE["outro"]
+            M.D = 4.5
+            intro(ow, ow / "outro.mp4", ol, ov, banner=ob)
+            outro_clip = ow / "outro.mp4"
     finally:
         M.D = old_d
         FORCE_PAL = None
@@ -820,6 +828,10 @@ def pick_long(workdir, final, history, fn, rounds=None):
         M.run([M.FFMPEG, "-y", "-i", str(clips[r + 1]), "-i", str(badges[r]), "-filter_complex",
                f"[0:v][1:v]overlay={M.S(30)}:{M.S(40)}[v]", "-map", "[v]", "-map", "0:a"] + enc + [str(out)])
         parts.append(out)
+    if outro_clip:
+        outro_n = outro_clip.with_name("outro_n.mp4")
+        M.run([M.FFMPEG, "-y", "-i", str(outro_clip)] + enc + [str(outro_n)])
+        parts.append(outro_n)
     lst = workdir / "concat.txt"
     lst.write_text("".join(f"file '{p.resolve().as_posix()}'\n" for p in parts), encoding="utf-8")
     M.run([M.FFMPEG, "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy",

@@ -71,6 +71,80 @@ FACTS = [
      "پاکستانی پرچم میں سبز اور سفید رنگ، اور چاند ستارہ ہے۔", "1f1f5_1f1f0"),
 ]
 
+
+FACTS += [
+    ("Quaid-e-Azam ka mazaar (Mazar-e-Quaid) Karachi mein hai.", "قائداعظم کا مزار کراچی میں ہے۔", "1f3db"),
+    ("Quaid-e-Azam ka inteqal 11 September 1948 ko hua.", "قائداعظم کا انتقال گیارہ ستمبر انیس سو اڑتالیس کو ہوا۔", "1f4c5"),
+    ("Allama Iqbal ka mazaar Lahore mein Badshahi Masjid ke qareeb hai.",
+     "علامہ اقبال کا مزار لاہور میں بادشاہی مسجد کے قریب ہے۔", "1f54c"),
+    ("Liaquat Ali Khan Pakistan ke pehle Wazir-e-Azam thay.", "لیاقت علی خان پاکستان کے پہلے وزیراعظم تھے۔", "1f464"),
+    ("Liaquat Ali Khan ko 'Quaid-e-Millat' kaha jata hai.", "لیاقت علی خان کو قائدِ ملت کہا جاتا ہے۔", "1f464"),
+    ("Fatima Jinnah ko 'Madar-e-Millat' kaha jata hai.", "فاطمہ جناح کو مادرِ ملت کہا جاتا ہے۔", "1f464"),
+    ("Qaumi tarane ki dhun Ahmed Ghulam Ali Chagla ne banayi.", "قومی ترانے کی دھن احمد غلام علی چھاگلہ نے بنائی۔", "1f3b5"),
+    ("Pakistan ka qaumi parcham 11 August 1947 ko manzoor hua.", "پاکستان کا قومی پرچم گیارہ اگست انیس سو سینتالیس کو منظور ہوا۔", "1f1f5_1f1f0"),
+    ("Pakistan ka pehla darul hukumat Karachi tha.", "پاکستان کا پہلا دارالحکومت کراچی تھا۔", "1f3d9"),
+    ("Pakistan ka maujooda aaeen (dastoor) 1973 mein bana.", "پاکستان کا موجودہ آئین انیس سو تہتر میں بنا۔", "1f4dc"),
+    ("23 March 1956 ko Pakistan Islami Jamhuriya bana.", "تئیس مارچ انیس سو چھپن کو پاکستان اسلامی جمہوریہ بنا۔", "1f4dc"),
+    ("Pakistan ke chaar sobay hain: Punjab, Sindh, Khyber Pakhtunkhwa aur Balochistan.",
+     "پاکستان کے چار صوبے ہیں، پنجاب، سندھ، خیبر پختونخوا اور بلوچستان۔", "1f5fa"),
+    ("Punjab ka darul hukumat Lahore hai.", "پنجاب کا دارالحکومت لاہور ہے۔", "1f3f0"),
+    ("Sindh ka darul hukumat Karachi hai.", "سندھ کا دارالحکومت کراچی ہے۔", "1f3d9"),
+    ("Khyber Pakhtunkhwa ka darul hukumat Peshawar hai.", "خیبر پختونخوا کا دارالحکومت پشاور ہے۔", "1f3db"),
+    ("Balochistan ka darul hukumat Quetta hai.", "بلوچستان کا دارالحکومت کوئٹہ ہے۔", "1f3d4"),
+    ("Gilgit-Baltistan ka darul hukumat Gilgit hai.", "گلگت بلتستان کا دارالحکومت گلگت ہے۔", "26f0"),
+    ("Lahore Pakistan ka doosra sab se bara shehar hai.", "لاہور پاکستان کا دوسرا سب سے بڑا شہر ہے۔", "1f3f0"),
+    ("Faisalabad ko kapre ki sanat ki wajah se 'Pakistan ka Manchester' kaha jata hai.",
+     "فیصل آباد کو کپڑے کی صنعت کی وجہ سے پاکستان کا مانچسٹر کہا جاتا ہے۔", "1f3ed"),
+    ("Sialkot khel ka saman, khaas taur par football banane ke liye mashhoor hai.",
+     "سیالکوٹ کھیلوں کا سامان، خاص طور پر فٹ بال بنانے کے لیے مشہور ہے۔", "26bd"),
+    ("Multan ko 'Madinat-ul-Auliya' yani auliya ka shehar kaha jata hai.",
+     "ملتان کو مدینۃ الاولیاء یعنی اولیاء کا شہر کہا جاتا ہے۔", "1f54c"),
+    ("Swat ko 'Pakistan ka Switzerland' kaha jata hai.", "سوات کو پاکستان کا سوئٹزرلینڈ کہا جاتا ہے۔", "1f3d4"),
+    ("Hunza Valley Gilgit-Baltistan mein hai.", "ہنزہ ویلی گلگت بلتستان میں ہے۔", "1f3d4"),
+    ("Jheel Saif-ul-Malook Kaghan Valley mein Naran ke qareeb hai.",
+     "جھیل سیف الملوک وادیٔ کاغان میں ناران کے قریب ہے۔", "1f30a"),
+    ("Sindh mein Thar ka registan hai.", "سندھ میں تھر کا ریگستان ہے۔", "1f3dc"),
+    ("Khunjerab Pass Pakistan aur China ki sarhad par hai.", "خنجراب پاس پاکستان اور چین کی سرحد پر ہے۔", "1f6e3"),
+    ("Darya-e-Sindh Tibet se nikalta hai aur Bahira-e-Arab mein girta hai.",
+     "دریائے سندھ تبت سے نکلتا ہے اور بحیرۂ عرب میں گرتا ہے۔", "1f30a"),
+    ("Pakistan ke junoob mein Bahira-e-Arab hai.", "پاکستان کے جنوب میں بحیرۂ عرب ہے۔", "2693"),
+    ("Mangla Dam Darya-e-Jhelum par bana hai.", "منگلا ڈیم دریائے جہلم پر بنا ہے۔", "1f30a"),
+    ("Pakistan mein UNESCO ki 6 World Heritage Sites hain.", "پاکستان میں یونیسکو کے چھ عالمی ورثے ہیں۔", "1f3f0"),
+    ("Taxila ke khandarat UNESCO World Heritage Site hain.", "ٹیکسلا کے کھنڈرات یونیسکو کا عالمی ورثہ ہیں۔", "1f3fa"),
+    ("Takht-i-Bahi ke khandarat Mardan ke qareeb hain aur UNESCO World Heritage Site hain.",
+     "تختِ بائی کے کھنڈرات مردان کے قریب ہیں اور یونیسکو کا عالمی ورثہ ہیں۔", "1f3fa"),
+    ("Makli ka qabristan Thatta, Sindh mein hai aur UNESCO World Heritage Site hai.",
+     "مکلی کا قبرستان ٹھٹھہ، سندھ میں ہے اور یونیسکو کا عالمی ورثہ ہے۔", "1f3fa"),
+    ("Qila Rohtas Jhelum ke qareeb hai. Isay Sher Shah Suri ne banwaya.",
+     "قلعہ روہتاس جہلم کے قریب ہے۔ اسے شیر شاہ سوری نے بنوایا۔", "1f3f0"),
+    ("Lahore ka Shalimar Bagh Mughal badshah Shah Jahan ne banwaya.",
+     "لاہور کا شالامار باغ مغل بادشاہ شاہ جہاں نے بنوایا۔", "1f333"),
+    ("Hiran Minar Sheikhupura mein hai. Isay Mughal badshah Jahangir ne banwaya.",
+     "ہرن مینار شیخوپورہ میں ہے۔ اسے مغل بادشاہ جہانگیر نے بنوایا۔", "1f5fc"),
+    ("Sir Syed Ahmad Khan ne 1875 mein Aligarh mein MAO College qaim kiya.",
+     "سر سید احمد خان نے اٹھارہ سو پچہتر میں علی گڑھ میں ایم اے او کالج قائم کیا۔", "1f3eb"),
+    ("Dr Abdus Salam ne 1979 mein Physics ka Nobel Prize jeeta.",
+     "ڈاکٹر عبدالسلام نے انیس سو اناسی میں فزکس کا نوبیل انعام جیتا۔", "1f52c"),
+    ("Abdul Sattar Edhi ne Edhi Foundation qaim ki.", "عبدالستار ایدھی نے ایدھی فاؤنڈیشن قائم کی۔", "1f691"),
+    ("Pakistan hockey team ne Olympics mein 3 gold medal jeete: 1960, 1968 aur 1984.",
+     "پاکستان ہاکی ٹیم نے اولمپکس میں تین گولڈ میڈل جیتے، انیس سو ساٹھ، اڑسٹھ اور چوراسی میں۔", "1f947"),
+    ("Arshad Nadeem ne Paris Olympics 2024 mein javelin throw ka gold medal jeeta.",
+     "ارشد ندیم نے پیرس اولمپکس دو ہزار چوبیس میں جیولن تھرو کا گولڈ میڈل جیتا۔", "1f947"),
+    ("Pakistan ne 2017 ki Champions Trophy jeeti. Kaptaan Sarfaraz Ahmed thay.",
+     "پاکستان نے دو ہزار سترہ کی چیمپئنز ٹرافی جیتی۔ کپتان سرفراز احمد تھے۔", "1f3c6"),
+    ("Jahangir Khan squash ke mashhoor khiladi hain. Woh lagatar 555 match jeete.",
+     "جہانگیر خان اسکواش کے مشہور کھلاڑی ہیں۔ وہ لگاتار پانچ سو پچپن میچ جیتے۔", "1f3c6"),
+    ("Jansher Khan ne squash ka World Open 8 baar jeeta.", "جان شیر خان نے اسکواش کا ورلڈ اوپن آٹھ بار جیتا۔", "1f3c6"),
+    ("28 May ko Pakistan mein Youm-e-Takbeer manaya jata hai.", "اٹھائیس مئی کو پاکستان میں یومِ تکبیر منایا جاتا ہے۔", "1f4c5"),
+    ("6 September ko Pakistan mein Youm-e-Difa manaya jata hai.", "چھ ستمبر کو پاکستان میں یومِ دفاع منایا جاتا ہے۔", "1f4c5"),
+    ("Allama Iqbal ko Pakistan ka qaumi shair mana jata hai.", "علامہ اقبال کو پاکستان کا قومی شاعر مانا جاتا ہے۔", "1f4dc"),
+    ("Pakistan ka qaumi tarana 'Pak sarzameen shad baad' se shuru hota hai.",
+     "پاکستان کا قومی ترانہ پاک سرزمین شاد باد سے شروع ہوتا ہے۔", "1f3b5"),
+]
+_queue = []
+OUTRO = (["SUBSCRIBE", "& SHARE!"], "چینل سبسکرائب کریں اور یہ ویڈیو اپنے دوستوں کے ساتھ ضرور شیئر کریں!",
+         "SUBSCRIBE  •  SHARE")
+
 PALETTES = [  # deep green / navy, gold accent
     ((6, 95, 70), (2, 44, 34), (250, 204, 21)),
     ((15, 52, 96), (5, 18, 40), (250, 204, 21)),
@@ -87,7 +161,9 @@ def make(main_module):
     M = main_module
     kids.M = main_module
     kids.STYLE.update(voice=VOICE, palettes=PALETTES, long_info=LONG_INFO, play="SUNIYE!", round_lines=True,
-                      footer="\n\nRoz Pakistan ke baare mein nayi maloomat. Channel subscribe karein! 🔔\n"
+                      outro=OUTRO,
+                      footer="\n\nRoz Pakistan ke baare mein nayi maloomat.\n"
+                             "Channel subscribe karein aur doston ke saath share karein! 🔔\n"
                              "Maloomat ke hawale: Hukumat-e-Pakistan, UNESCO, Encyclopaedia Britannica.\n\n"
                              "#pakistan #pakistanfacts #urdu #gkurdu #shorts")
     kids.ROUND_SECONDS = 12.0
@@ -95,8 +171,7 @@ def make(main_module):
 
 
 def fact(workdir, final, used):
-    fresh = [i for i in range(len(FACTS)) if f"pkfact:{i}" not in used]
-    i = fresh[0] if fresh else random.randrange(len(FACTS))
+    i = _queue.pop(0)
     roman, urdu, code = FACTS[i]
     pal = kids.FORCE_PAL or random.choice(PALETTES)
     acc = pal[2] if pal[2] != (255, 255, 255) else (250, 204, 21)
@@ -126,8 +201,16 @@ def fact(workdir, final, used):
                      "pakistan ki maloomat", "pakistan gk", "interesting facts urdu", "pakistan history urdu"]}
 
 
+def _start(history):
+    n = sum(1 for h in history for k in [h.get("key", "")] + h.get("keys", []) if k.startswith("pkfact:"))
+    return n % len(FACTS)
+
+
 def pick(workdir, final, history, force_format=None):
-    meta = kids.pick_long(workdir, final, history, fact, rounds=5)
+    global _queue
+    start = _start(history)
+    _queue = [(start + k) % len(FACTS) for k in range(5)]
+    meta = kids.pick_long(workdir, final, [], fact, rounds=5)
     n = sum(1 for h in history if h.get("format") == "pkfacts") + 1
     meta["title"] = random.choice([
         f"Pakistan ke Baare mein 5 Dilchasp Baatein 🇵🇰 (Part {n}) #shorts",
@@ -136,3 +219,66 @@ def pick(workdir, final, history, force_format=None):
     ])[:100]
     meta.update(made_for_kids=False, channel="story", lang="ur", format="pkfacts")
     return meta
+
+
+# ------------------------------------------------------------------ 8+ minute landscape video
+LONG_N = 40  # 40 facts x 12.5 s + intro + outro = about 8.5 minutes
+
+
+def make_long(main_module, workdir, final, history):
+    global _queue
+    make(main_module)
+    kids.ROUND_SECONDS = 12.5
+    done = sum(1 for h in history if h.get("format") == "pkfacts_long")
+    start = (done * LONG_N) % len(FACTS)
+    _queue = [(start + k) % len(FACTS) for k in range(LONG_N)]
+    kids.STYLE["long_info"] = {"fact": (["PAKISTAN", "40 FACTS!"], "پاکستان کے بارے میں چالیس دلچسپ باتیں!", ["x"])}
+    vertical = workdir / "vertical.mp4"
+    meta = kids.pick_long(workdir, vertical, [], fact, rounds=LONG_N)
+    kids.to_landscape(vertical, final)
+    thumbnail(final.with_suffix(".jpg"))
+    facts = "\n".join(l for l in meta["description"].splitlines() if l.startswith("🇵🇰"))
+    meta.update(
+        format="pkfacts_long", long=True, made_for_kids=False, channel="story", lang="ur", keys=[],
+        title=f"Pakistan ke Baare mein 40 Dilchasp Maloomat 🇵🇰 Pakistan Facts in Urdu | Part {done + 1}"[:100],
+        description=(f"Pakistan ke baare mein 40 dilchasp aur sahi maloomat, Urdu mein "
+                     f"({round(M.probe_duration(final) / 60)} minute).\n\n{facts[:3800]}\n\n"
+                     "Maloomat ke hawale: Hukumat-e-Pakistan, UNESCO, Encyclopaedia Britannica.\n\n"
+                     "Channel subscribe karein aur yeh video doston ke saath zaroor share karein! 🔔\n\n"
+                     "#pakistanfacts #pakistan #generalknowledge #urdu"),
+    )
+    return meta
+
+
+def thumbnail(path):
+    from PIL import Image, ImageFilter
+    w, h = 1280, 720
+    top, bot, gold = (6, 110, 75), (2, 40, 28), (250, 204, 21)
+    img = Image.new("RGB", (w, h))
+    d = ImageDraw.Draw(img)
+    for y in range(h):
+        k = y / h
+        d.line([(0, y), (w, y)], fill=tuple(int(top[i] * (1 - k) + bot[i] * k) for i in range(3)))
+    img = img.convert("RGBA")
+    glow = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    ImageDraw.Draw(glow).ellipse([w - 560, h // 2 - 260, w - 40, h // 2 + 260], fill=gold + (70,))
+    img = Image.alpha_composite(img, glow.filter(ImageFilter.GaussianBlur(40)))
+    d = ImageDraw.Draw(img)
+    d.rectangle([10, 10, w - 10, h - 10], outline=gold + (255,), width=10)
+    tmp = path.parent / "thumb_emoji"
+    tmp.mkdir(exist_ok=True)
+    try:
+        flag = kids.emoji("1f1f5_1f1f0", 360, tmp)
+        img.alpha_composite(flag, (w - 300 - 180, h // 2 - 180))
+    except Exception as e:
+        M.log("thumbnail flag skipped:", e)
+    lines = [("PAKISTAN", 120, (255, 255, 255)), ("40 FACTS", 130, gold), ("Jo Aap Ko Pata Honi Chahiyen", 48, (255, 255, 255))]
+    fitted = [(M.fit_text(t, 720, 220, sz, "Black"), c) for t, sz, c in lines]
+    total = sum(len(wl) * int(sz * 1.08) + 12 for (f, wl, sz), c in fitted)
+    y = (h - total) // 2
+    for (f, wl, sz), col in fitted:
+        for word in wl:
+            d.text((60, y), word, font=f, fill=col, stroke_width=max(4, sz // 12), stroke_fill=(5, 30, 20))
+            y += int(sz * 1.08)
+        y += 12
+    img.convert("RGB").save(path, quality=92)
