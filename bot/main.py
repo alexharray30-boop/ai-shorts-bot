@@ -180,6 +180,8 @@ def upload(yt, path, meta):
             pass  # stories carry their own titles and tags
         elif CHANNEL == "pk" or meta.get("channel") == "pk":
             meta = seo.enhance_pk(meta, log)  # live Pakistan search phrases
+        elif meta.get("channel") == "qaida":
+            pass  # Urdu Qaida keeps its own Urdu titles
         elif meta.get("made_for_kids"):
             meta = seo.enhance(meta, log)  # live US/UK search phrases
 
@@ -197,8 +199,8 @@ def upload(yt, path, meta):
             "description": meta["description"][:4900],
             "tags": fit_tags(meta["tags"]),
             "categoryId": "27" if (meta.get("made_for_kids") or (pk_channel and meta.get("channel") != "story" and CHANNEL != "story")) else "24",  # Education / Entertainment
-            "defaultLanguage": "ur" if pk_channel else "en",
-            "defaultAudioLanguage": "ur" if pk_channel else "en",
+            "defaultLanguage": meta.get("lang") or ("ur" if pk_channel else "en"),
+            "defaultAudioLanguage": meta.get("lang") or ("ur" if pk_channel else "en"),
         },
         "status": {"privacyStatus": PRIVACY, "selfDeclaredMadeForKids": bool(meta.get("made_for_kids")),
                    "containsSyntheticMedia": False},
@@ -878,12 +880,12 @@ def main():
 
     fmt = args.format
     if fmt is None:
-        fmt = "kids" if (CHANNEL in ("pk", "story", "deen") or random.random() < KIDS_SHARE) else "riddle"
+        fmt = "kids" if (CHANNEL in ("pk", "story", "deen") or os.getenv("KIDS_ENGINE") or random.random() < KIDS_SHARE) else "riddle"
 
     meta = None
     if fmt != "riddle":
         meta = make_kids(workdir, final, history, fmt)
-        if meta is None and (fmt != "kids" or CHANNEL in ("pk", "story", "deen")):  # never post a riddle on other channels
+        if meta is None and (fmt != "kids" or CHANNEL in ("pk", "story", "deen") or os.getenv("KIDS_ENGINE")):  # never post a riddle on other channels
             sys.exit("kids video could not be made")
     if meta is None:
         q, a, src = pick_riddle(history)
@@ -920,6 +922,8 @@ def make_kids(workdir, final, history, fmt):
         import pk as engine
     elif CHANNEL == "deen":
         import deen as engine
+    elif os.getenv("KIDS_ENGINE") == "qaida":  # AI Adventure Kids channel, now Urdu Qaida
+        import qaida as engine
     base = SCALE
     scales = [base] + ([0.5] if base > 0.5 else [])
     try:
