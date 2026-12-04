@@ -2,7 +2,7 @@ name: AI Adventure Kids - Urdu Qaida Shorts (4K)
 
 on:
   schedule:
-    - cron: "17 * * * *"   # checks every hour; 3 Shorts a day (7.5h gap), 2 on long-video days Mon/Wed/Fri (11h gap)
+    - cron: "17 * * * *"   # checks every hour; 3 Shorts a day (7.5h gap), none on Mon/Thu long-video days
   workflow_dispatch:
     inputs:
       mode:
@@ -28,7 +28,7 @@ jobs:
       YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
       YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      MIN_HOURS_BETWEEN_UPLOADS: "7.5"  # every ~8 hours (3 a day); 2 on Mon/Thu long-video days
+      MIN_HOURS_BETWEEN_UPLOADS: "7.5"  # every ~8 hours (3 a day); none on Mon/Thu long-video days
       VIDEO_SECONDS: "10"
       KIDS_ENGINE: qaida   # channel switched to Urdu Qaida for kids (Dec 2026)
       PRIVACY_STATUS: ${{ vars.PRIVACY_STATUS || 'public' }}
@@ -42,16 +42,13 @@ jobs:
 
       - run: pip install -r requirements.txt
 
-      - name: Long-video day? Then one Short less
-        # Mon/Thu Urdu Qaida long video: the long video also uses this Google project's quota (6 uploads a day, Pacific time).
-        # 12h gap that day -> 2 Shorts + 1 long; other days 8h gap -> 3 Shorts.
+      - name: Long-video day? Then no Shorts today
+        # Mon/Thu (Pakistan time) is this channel's 8+ minute video day: only the long video goes up.
         run: |
-          DOW=$(TZ=America/Los_Angeles date +%u)
+          DOW=$(TZ=Asia/Karachi date +%u)
           if [ "$DOW" = "1" ] || [ "$DOW" = "4" ]; then
-            echo "MIN_HOURS_BETWEEN_UPLOADS=11.5" >> "$GITHUB_ENV"
-            echo "Long-video day: 12h gap (2 Shorts today)"
-          else
-            echo "Normal day: 8h gap (3 Shorts today)"
+            echo "NO_SHORTS=1" >> "$GITHUB_ENV"
+            echo "Long-video day: no Shorts today"
           fi
 
       - name: Is an upload due?
@@ -59,6 +56,8 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "${{ github.event.schedule }}" = "15 16 20 11 *" ]; then
             echo "due=true" >> "$GITHUB_OUTPUT"
+          elif [ "$NO_SHORTS" = "1" ]; then
+            echo "long-video day: no Shorts"; echo "due=false" >> "$GITHUB_OUTPUT"
           else
             python bot/main.py --check-only
           fi

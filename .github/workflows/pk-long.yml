@@ -42,11 +42,31 @@ jobs:
       - run: pip install -r requirements.txt
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
       - name: Make (and upload) the 8 minute quiz
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           if [ "${{ inputs.mode }}" = "test" ]; then
             python bot/main.py --dry-run --pk-long
           else
-            python bot/main.py --force --pk-long
+            BANK=pk-long-bank
+            mkdir -p bankmeta dl
+            gh release download $BANK -p "*.json" -D bankmeta --clobber 2>/dev/null || true
+            PICK=$(python tools/long_bank_next.py bankmeta state/pk_history.json || true)
+            for S in $(echo "$PICK" | awk '$1=="STALE"{print $2}'); do
+              echo "already uploaded, removing from bank: $S"
+              for X in mp4 jpg json; do gh release delete-asset $BANK "$S.$X" -y 2>/dev/null || true; done
+            done
+            NEXT=$(echo "$PICK" | awk '$1=="NEXT"{print $2}')
+            if [ -n "$NEXT" ]; then
+              echo "Uploading ready-made long video from the bank: $NEXT"
+              gh release download $BANK -p "$NEXT.*" -D dl --clobber
+              python bot/main.py --force --video "dl/$NEXT.mp4" --meta "dl/$NEXT.json"
+              for X in mp4 jpg json; do gh release delete-asset $BANK "$NEXT.$X" -y 2>/dev/null || true; done
+            else
+              echo "Long-video bank is empty - making a new video now"
+              python bot/main.py --force --pk-long
+            fi
           fi
       - name: Keep the video + thumbnail for 3 days
         if: always()

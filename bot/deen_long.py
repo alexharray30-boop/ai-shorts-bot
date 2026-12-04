@@ -15,7 +15,7 @@ from PIL import Image
 import deen
 from deen_content import DUAS, NAMES
 
-TARGET = 480.0  # seconds (8 minutes)
+TARGET = 510.0  # seconds (8.5 minutes, so it is always over 8)
 GAP = 0.55
 
 # upload order, then it starts again
@@ -110,7 +110,7 @@ def make_long(M, workdir, final, history):
             d += (M.tts(line, workdir / f"m{k}_{j}.mp3", 30.0) or 1.5) + GAP
         durs.append(d)
     spare = TARGET - sum(durs)
-    tail = max(2.6, min(18.0, spare / len(items)))
+    tail = max(2.6, min(22.0, spare / len(items)))
     M.log(f"deen long: {len(items)} items, voice {sum(durs):.0f}s, pause {tail:.1f}s each")
 
     # 2) one clip per item (same colours all through), joined, then made 16:9

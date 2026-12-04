@@ -750,6 +750,9 @@ def main():
                     help="8+ minute video for the Urdu Qaida (KIDS_ENGINE=qaida) or Pakistan Facts (STORY_ENGINE=pakfacts) channel")
     ap.add_argument("--pk-long", action="store_true", help="make the ~8 minute Islamic Quiz (Dimagh Lagao)")
     ap.add_argument("--deen-long", action="store_true", help="make the ~8 minute Islamic video (Deen channel)")
+    ap.add_argument("--long-offset", type=int, default=0,
+                    help="long-video bank: make it as if this many more long videos were already uploaded")
+    ap.add_argument("--long-out", help="long-video bank: copy the finished video, thumbnail and meta here as NNN.*")
     ap.add_argument("--long", nargs="?", const="auto",
                     help="make a long landscape kids compilation: abc, guess_animal, count, odd_one_out or auto")
     args = ap.parse_args()
@@ -803,9 +806,11 @@ def main():
         workdir = OUT / f"chlong-{stamp}"
         workdir.mkdir(parents=True, exist_ok=True)
         final = OUT / f"long-{stamp}.mp4"
-        meta = engine.make_long(sys.modules[__name__], workdir, final, history)
+        hist_l = history + [{"format": ("qaida_long8_x" if os.getenv("KIDS_ENGINE") == "qaida" else "pkfacts_long"), "key": "", "keys": []}] * args.long_offset
+        meta = engine.make_long(sys.modules[__name__], workdir, final, hist_l)
         (workdir / "meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
         log(f"long video ready: {meta['title']} ({probe_duration(final):.0f}s)")
+        save_long_bank(args, final, meta)
         if args.dry_run:
             return
         vid = upload(yt, final, meta)
@@ -819,9 +824,11 @@ def main():
         workdir = OUT / f"pklong-{stamp}"
         workdir.mkdir(parents=True, exist_ok=True)
         final = OUT / f"long-{stamp}.mp4"
-        meta = pk_long.make_long(sys.modules[__name__], workdir, final, history)
+        hist_l = history + [{"format": 'islami_long8', "key": "", "keys": []}] * args.long_offset
+        meta = pk_long.make_long(sys.modules[__name__], workdir, final, hist_l)
         (workdir / "meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
         log(f"long video ready: {meta['title']} ({probe_duration(final):.0f}s)")
+        save_long_bank(args, final, meta)
         if args.dry_run:
             return
         vid = upload(yt, final, meta)
@@ -835,9 +842,11 @@ def main():
         workdir = OUT / f"deenlong-{stamp}"
         workdir.mkdir(parents=True, exist_ok=True)
         final = OUT / f"long-{stamp}.mp4"
-        meta = deen_long.make_long(sys.modules[__name__], workdir, final, history)
+        hist_l = history + [{"format": 'deen_long', "key": "", "keys": []}] * args.long_offset
+        meta = deen_long.make_long(sys.modules[__name__], workdir, final, hist_l)
         (workdir / "meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
         log(f"long video ready: {meta['title']} ({probe_duration(final):.0f}s)")
+        save_long_bank(args, final, meta)
         if args.dry_run:
             return
         vid = upload(yt, final, meta)
@@ -855,6 +864,7 @@ def main():
         meta = kids.make_compilation(workdir, final, history, None if args.long == "auto" else args.long)
         (workdir / "meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
         log(f"long video ready: {meta['title']} ({probe_duration(final):.0f}s)")
+        save_long_bank(args, final, meta)
         if args.dry_run:
             return
         vid = upload(yt, final, meta)
@@ -924,6 +934,20 @@ def main():
 
     vid = upload(yt, final, meta)
     record_upload(history, meta, vid)
+
+
+def save_long_bank(args, final, meta):
+    """--long-out: keep the finished long video for later (video bank), named by its place in the queue."""
+    if not args.long_out:
+        return
+    d = pathlib.Path(args.long_out)
+    d.mkdir(parents=True, exist_ok=True)
+    name = f"{args.long_offset:03d}"
+    shutil.copy(final, d / f"{name}.mp4")
+    if final.with_suffix(".jpg").exists():
+        shutil.copy(final.with_suffix(".jpg"), d / f"{name}.jpg")
+    (d / f"{name}.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
+    log(f"saved to the long-video bank: {name}.mp4 ({probe_duration(final):.0f}s)")
 
 
 def record_upload(history, meta, vid):

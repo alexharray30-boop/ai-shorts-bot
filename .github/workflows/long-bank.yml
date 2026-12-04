@@ -1,0 +1,122 @@
+name: Long-video bank - make 8+ minute videos in advance
+
+# Makes ready 8+ minute videos (no upload) and keeps them in a GitHub release per channel:
+#   deen-long-bank, pk-long-bank, qaida-long-bank, pakfacts-long-bank  (000.mp4/.jpg/.json, 001 ...)
+# The Tue/Fri, Wed/Sun, Mon/Thu long-video bots upload the next one from there (bank first, fresh if empty).
+# Start: edit bank-requests/long.json (e.g. {"deen": 6, "pk": 1}) and push, or run this by hand.
+# Only for an EMPTY bank: video N is made as if N long videos had already gone up, so the order stays right.
+
+on:
+  push:
+    branches: [main]
+    paths: ["bank-requests/long.json"]
+  workflow_dispatch:
+    inputs:
+      channel:
+        type: choice
+        options: [deen, pk, qaida, pakfacts]
+      count:
+        description: "how many long videos"
+        default: "4"
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          IN_CHANNEL: ${{ inputs.channel }}
+          IN_COUNT: ${{ inputs.count }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+          if os.getenv("IN_CHANNEL"):
+              req = {os.environ["IN_CHANNEL"]: int(os.getenv("IN_COUNT") or 1)}
+          else:
+              req = json.load(open("bank-requests/long.json"))
+          LIMIT = {"pk": 1}  # one 38-question quiz at a time: parallel jobs would pick the same questions
+          inc = []
+          for ch, n in req.items():
+              n = min(int(n), LIMIT.get(ch, 8))
+              if n <= 0:
+                  continue
+              r = subprocess.run(["gh", "release", "view", f"{ch}-long-bank", "--json", "assets",
+                                  "-q", '[.assets[].name | select(endswith(".mp4"))] | length'],
+                                 capture_output=True, text=True)
+              have = int(r.stdout.strip() or 0) if r.returncode == 0 else 0
+              if have:
+                  print(f"{ch}: bank still has {have} videos - skipped (only an empty bank is refilled)")
+                  continue
+              inc += [{"channel": ch, "i": i} for i in range(n)]
+          print("jobs:", inc)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write("matrix=" + json.dumps({"include": inc or [{"channel": "none", "i": 0}]}) + "\n")
+          PY
+
+  make:
+    needs: plan
+    if: ${{ !contains(needs.plan.outputs.matrix, '"none"') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      RENDER_SCALE: "0.5"   # 1920x1080, same as the live long videos
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Install FFmpeg, fonts and Arabic/Urdu text shaping
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core fonts-noto-core fonts-hosny-amiri fonts-sil-scheherazade pango1.0-tools
+      - name: Make long video ${{ matrix.i }} for ${{ matrix.channel }}
+        run: |
+          case "${{ matrix.channel }}" in
+            deen)     export CHANNEL=deen; FLAG=--deen-long ;;
+            pk)       export CHANNEL=pk; FLAG=--pk-long ;;
+            qaida)    export KIDS_ENGINE=qaida; FLAG=--channel-long ;;
+            pakfacts) export CHANNEL=story STORY_ENGINE=pakfacts; FLAG=--channel-long ;;
+          esac
+          python bot/main.py --dry-run $FLAG --long-offset ${{ matrix.i }} --long-out bankout
+      - uses: actions/upload-artifact@v4
+        with:
+          name: long-${{ matrix.channel }}-${{ matrix.i }}
+          path: bankout/
+          retention-days: 3
+
+  store:
+    needs: [plan, make]
+    if: ${{ always() && !contains(needs.plan.outputs.matrix, '"none"') }}
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: parts
+      - name: Put the videos into each channel's long-video bank
+        run: |
+          ls -R parts | head -50
+          for d in parts/long-*; do
+            [ -d "$d" ] || continue
+            ch=$(basename "$d" | cut -d- -f2)
+            BANK="$ch-long-bank"
+            gh release view "$BANK" >/dev/null 2>&1 || gh release create "$BANK" --title "$BANK" \
+              --notes "Ready-made 8+ minute videos for the $ch channel. The long-video bot uploads 000, 001, ... in order."
+            gh release upload "$BANK" "$d"/* --clobber
+          done

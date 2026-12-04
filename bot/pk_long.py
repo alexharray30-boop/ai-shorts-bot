@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw, ImageFilter
 import kids
 import pk
 
-ROUNDS = 35  # 35 x 13 s + intro = about 8 minutes
+ROUNDS = 38  # 38 x 13 s + intro = about 8.4 minutes (always over 8)
 
 
 def make_long(M, workdir, final, history):
