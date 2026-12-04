@@ -33,7 +33,7 @@ jobs:
       YT2_CLIENT_SECRET: ${{ secrets.YT2_CLIENT_SECRET }}
       YT2_REFRESH_TOKEN: ${{ secrets.YT2_REFRESH_TOKEN }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      MIN_HOURS_BETWEEN_UPLOADS: "5.5"  # ~4 a day + 1 kids Short + 1 long on Wed/Sun = 6 (shared quota)
+      MIN_HOURS_BETWEEN_UPLOADS: "7.5"  # every ~8 hours (3 a day); 2 on Wed/Sun long-video days
       VIDEO_SECONDS: "10"
       PRIVACY_STATUS: ${{ vars.PRIVACY_STATUS || 'public' }}
     steps:
@@ -45,6 +45,18 @@ jobs:
           cache: pip
 
       - run: pip install -r requirements.txt
+
+      - name: Long-video day? Then one Short less
+        # Wed/Sun Dimagh Lagao 8-min quiz: the long video also uses this Google project's quota (6 uploads a day, Pacific time).
+        # 12h gap that day -> 2 Shorts + 1 long; other days 8h gap -> 3 Shorts.
+        run: |
+          DOW=$(TZ=America/Los_Angeles date +%u)
+          if [ "$DOW" = "3" ] || [ "$DOW" = "7" ]; then
+            echo "MIN_HOURS_BETWEEN_UPLOADS=11.5" >> "$GITHUB_ENV"
+            echo "Long-video day: 12h gap (2 Shorts today)"
+          else
+            echo "Normal day: 8h gap (3 Shorts today)"
+          fi
 
       - name: Is an upload due?
         id: check
