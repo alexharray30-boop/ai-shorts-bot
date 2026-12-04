@@ -257,10 +257,13 @@ def _set_info(kind, rounds):
 
 def pick(workdir, final, history, force_format=None):
     global _queue
-    n_shorts = sum(1 for h in history if str(h.get("format", "")).startswith("qaida"))
-    kind = force_format if force_format in FN else SCHEDULE[n_shorts % len(SCHEDULE)]
+    import os
+    pos = int(os.getenv("BANK_POS", "0"))  # bank: make the pos-th Short after the ones already uploaded
+    n_shorts = sum(1 for h in history if str(h.get("format", "")).startswith("qaida") and "long" not in h.get("format", ""))
+    before = [SCHEDULE[(n_shorts + j) % len(SCHEDULE)] for j in range(pos)]
+    kind = force_format if force_format in FN else SCHEDULE[(n_shorts + pos) % len(SCHEDULE)]
     items = ITEMS[kind]
-    start = _start(history, kind)
+    start = (_start(history, kind) + 5 * before.count(kind)) % len(items)
     _queue = [(start + k) % len(items) for k in range(5)]
     _set_info(kind, 5)
     meta = kids.pick_long(workdir, final, [], FN[kind], rounds=5)

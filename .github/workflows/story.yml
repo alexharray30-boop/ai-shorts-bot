@@ -78,8 +78,25 @@ jobs:
             python bot/main.py --force --format "${{ inputs.format }}"
             exit 0
           fi
-          # always a fresh Pakistan facts Short (the old story banks are no longer used)
-          python bot/main.py --force
+          # 1) next ready Short from the bank (made by "new-channels-bank"), skipping any already posted
+          mkdir -p bankmeta dl
+          gh release download pakfacts-bank -p "*.json" -D bankmeta --clobber 2>/dev/null || true
+          python tools/bank_next.py bankmeta state/story_history.json > pick.txt || true
+          cat pick.txt
+          for S in $(grep '^STALE' pick.txt | cut -d' ' -f2); do
+            gh release delete-asset pakfacts-bank "$S" -y || true; gh release delete-asset pakfacts-bank "${S%.mp4}.json" -y || true
+          done
+          NEXT=$(grep '^NEXT' pick.txt | cut -d' ' -f2)
+          if [ -n "$NEXT" ]; then
+            echo "Uploading from bank: $NEXT"
+            gh release download pakfacts-bank -p "$NEXT" -p "${NEXT%.mp4}.json" -D dl --clobber
+            python bot/main.py --force --video "dl/$NEXT" --meta "dl/${NEXT%.mp4}.json"
+            gh release delete-asset pakfacts-bank "$NEXT" -y
+            gh release delete-asset pakfacts-bank "${NEXT%.mp4}.json" -y || true
+          else
+            # 2) bank empty: make a fresh Short now
+            python bot/main.py --force
+          fi
 
       - name: Keep the video for 3 days (Actions -> run -> Artifacts)
         if: steps.check.outputs.due == 'true' && always()

@@ -208,10 +208,12 @@ def _start(history):
 
 def pick(workdir, final, history, force_format=None):
     global _queue
-    start = _start(history)
+    import os
+    pos = int(os.getenv("BANK_POS", "0"))  # bank: make the pos-th Short after the ones already uploaded
+    start = (_start(history) + 5 * pos) % len(FACTS)
     _queue = [(start + k) % len(FACTS) for k in range(5)]
     meta = kids.pick_long(workdir, final, [], fact, rounds=5)
-    n = sum(1 for h in history if h.get("format") == "pkfacts") + 1
+    n = sum(1 for h in history if h.get("format") == "pkfacts") + 1 + pos
     meta["title"] = random.choice([
         f"Pakistan ke Baare mein 5 Dilchasp Baatein 🇵🇰 (Part {n}) #shorts",
         f"Kya Aap Jante Hain? 🇵🇰 Pakistan Facts in Urdu (Part {n}) #shorts",
