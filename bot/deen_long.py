@@ -20,8 +20,8 @@ GAP = 0.55
 
 # upload order, then it starts again
 PARTS = [
-    ("naam", 0, 33), ("dua", "daily"), ("naam", 33, 66), ("dua", "quran"), ("naam", 66, 99), ("dua", "quran2"),
-    ("dua", "quran3"),
+    ("naam", 0, 33), ("dua", "quran3"), ("dua", "daily"), ("naam", 33, 66), ("dua", "quran"), ("naam", 66, 99),
+    ("dua", "quran2"),
 ]
 DUA_GROUPS = {
     "daily": ("Roz Ki 18 Masnoon Duaen", "روز کی اٹھارہ مسنون دعائیں",
