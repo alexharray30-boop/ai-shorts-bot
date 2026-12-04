@@ -20,13 +20,15 @@ GAP = 0.55
 
 # upload order, then it starts again
 PARTS = [
-    ("naam", 0, 33), ("dua", "daily"), ("naam", 33, 66), ("dua", "quran"), ("naam", 66, 99),
+    ("naam", 0, 33), ("dua", "daily"), ("naam", 33, 66), ("dua", "quran"), ("naam", 66, 99), ("dua", "quran2"),
 ]
 DUA_GROUPS = {
     "daily": ("Roz Ki 18 Masnoon Duaen", "روز کی اٹھارہ مسنون دعائیں",
               [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 16, 20, 28, 29, 30, 31, 35, 32]),
     "quran": ("Qurani Duaen aur Azkaar (18)", "قرآنی دعائیں اور اذکار",
               [10, 11, 12, 13, 14, 15, 17, 18, 22, 23, 24, 25, 26, 19, 21, 27, 33, 34]),
+    "quran2": ("Quran ki 17 Duaen (Rabbana aur Rabbi)", "قرآن کی سترہ دعائیں",
+               list(range(36, 53))),
 }
 
 
@@ -169,7 +171,7 @@ def thumbnail(M, part, items, pal, path, workdir):
                  ("Urdu Matlab", 54, gold)]
     else:
         name = DUA_GROUPS[part[1]][0]
-        lines = [("MASNOON", 96, (255, 255, 255)), ("DUAEN", 120, gold), ({"daily": "ROZ KI 18 DUAEN", "quran": "QURANI DUAEN"}[part[1]], 60, (255, 255, 255)),
+        lines = [("MASNOON", 96, (255, 255, 255)), ("DUAEN", 120, gold), ({"daily": "ROZ KI 18 DUAEN", "quran": "QURANI DUAEN", "quran2": "RABBANA DUAEN"}[part[1]], 60, (255, 255, 255)),
                  ("Tarjuma + Hawala", 50, gold)]
     fitted = [(M.fit_text(text, 640, 200, size, "Black"), col) for text, size, col in lines]
     total = sum(len(wl) * int(sz * 1.1) + 12 for (f, wl, sz), col in fitted)
