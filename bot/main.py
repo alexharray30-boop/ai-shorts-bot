@@ -806,7 +806,7 @@ def main():
         workdir = OUT / f"chlong-{stamp}"
         workdir.mkdir(parents=True, exist_ok=True)
         final = OUT / f"long-{stamp}.mp4"
-        hist_l = history + [{"format": ("qaida_long8_x" if os.getenv("KIDS_ENGINE") == "qaida" else "pkfacts_long"), "key": "", "keys": []}] * args.long_offset
+        hist_l = history + bank_used_keys(args) + [{"format": ("qaida_long8_x" if os.getenv("KIDS_ENGINE") == "qaida" else "pkfacts_long"), "key": "", "keys": []}] * args.long_offset
         meta = engine.make_long(sys.modules[__name__], workdir, final, hist_l)
         (workdir / "meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
         log(f"long video ready: {meta['title']} ({probe_duration(final):.0f}s)")
@@ -824,7 +824,7 @@ def main():
         workdir = OUT / f"pklong-{stamp}"
         workdir.mkdir(parents=True, exist_ok=True)
         final = OUT / f"long-{stamp}.mp4"
-        hist_l = history + [{"format": 'islami_long8', "key": "", "keys": []}] * args.long_offset
+        hist_l = history + bank_used_keys(args) + [{"format": 'islami_long8', "key": "", "keys": []}] * args.long_offset
         meta = pk_long.make_long(sys.modules[__name__], workdir, final, hist_l)
         (workdir / "meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
         log(f"long video ready: {meta['title']} ({probe_duration(final):.0f}s)")
@@ -842,7 +842,7 @@ def main():
         workdir = OUT / f"deenlong-{stamp}"
         workdir.mkdir(parents=True, exist_ok=True)
         final = OUT / f"long-{stamp}.mp4"
-        hist_l = history + [{"format": 'deen_long', "key": "", "keys": []}] * args.long_offset
+        hist_l = history + bank_used_keys(args) + [{"format": 'deen_long', "key": "", "keys": []}] * args.long_offset
         meta = deen_long.make_long(sys.modules[__name__], workdir, final, hist_l)
         (workdir / "meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
         log(f"long video ready: {meta['title']} ({probe_duration(final):.0f}s)")
@@ -936,13 +936,26 @@ def main():
     record_upload(history, meta, vid)
 
 
+def bank_used_keys(args):
+    """--bank-used: items of videos already waiting in a bank count as used (keys only, never as uploads)."""
+    out = []
+    if args.bank_used and pathlib.Path(args.bank_used).exists():
+        for jf in sorted(pathlib.Path(args.bank_used).glob("*.json")):
+            try:
+                m = json.loads(jf.read_text(encoding="utf-8"))
+                out.append({"format": "", "key": m.get("key", ""), "keys": m.get("keys", [])})
+            except Exception:
+                pass
+    return out
+
+
 def save_long_bank(args, final, meta):
     """--long-out: keep the finished long video for later (video bank), named by its place in the queue."""
     if not args.long_out:
         return
     d = pathlib.Path(args.long_out)
     d.mkdir(parents=True, exist_ok=True)
-    name = f"{args.long_offset:03d}"
+    name = os.getenv("LONG_NAME_PREFIX", "") + f"{args.long_offset:03d}"
     shutil.copy(final, d / f"{name}.mp4")
     if final.with_suffix(".jpg").exists():
         shutil.copy(final.with_suffix(".jpg"), d / f"{name}.jpg")

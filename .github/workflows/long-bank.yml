@@ -4,7 +4,8 @@ name: Long-video bank - make 8+ minute videos in advance
 #   deen-long-bank, pk-long-bank, qaida-long-bank, pakfacts-long-bank  (000.mp4/.jpg/.json, 001 ...)
 # The Tue/Fri, Wed/Sun, Mon/Thu long-video bots upload the next one from there (bank first, fresh if empty).
 # Start: edit bank-requests/long.json (e.g. {"deen": 6, "pk": 1}) and push, or run this by hand.
-# Only for an EMPTY bank: video N is made as if N long videos had already gone up, so the order stays right.
+# Video N is made as if N long videos had already gone up (counting the ones still waiting in the bank),
+# so the order stays right; a new batch is named b<run>-NNN so it sorts after the videos already there.
 
 on:
   push:
@@ -21,6 +22,10 @@ on:
 
 permissions:
   contents: write
+
+concurrency:
+  group: long-bank
+  cancel-in-progress: false
 
 jobs:
   plan:
@@ -52,10 +57,8 @@ jobs:
                                   "-q", '[.assets[].name | select(endswith(".mp4"))] | length'],
                                  capture_output=True, text=True)
               have = int(r.stdout.strip() or 0) if r.returncode == 0 else 0
-              if have:
-                  print(f"{ch}: bank still has {have} videos - skipped (only an empty bank is refilled)")
-                  continue
-              inc += [{"channel": ch, "i": i} for i in range(n)]
+              print(f"{ch}: {have} videos already in the bank, making {n} more after them")
+              inc += [{"channel": ch, "i": have + i} for i in range(n)]
           print("jobs:", inc)
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
               f.write("matrix=" + json.dumps({"include": inc or [{"channel": "none", "i": 0}]}) + "\n")
@@ -84,6 +87,9 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg fonts-dejavu-core fonts-noto-core fonts-hosny-amiri fonts-sil-scheherazade pango1.0-tools
       - name: Make long video ${{ matrix.i }} for ${{ matrix.channel }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           case "${{ matrix.channel }}" in
             deen)     export CHANNEL=deen; FLAG=--deen-long ;;
@@ -91,7 +97,10 @@ jobs:
             qaida)    export KIDS_ENGINE=qaida; FLAG=--channel-long ;;
             pakfacts) export CHANNEL=story STORY_ENGINE=pakfacts; FLAG=--channel-long ;;
           esac
-          python bot/main.py --dry-run $FLAG --long-offset ${{ matrix.i }} --long-out bankout
+          mkdir -p inbank
+          gh release download "${{ matrix.channel }}-long-bank" -p "*.json" -D inbank 2>/dev/null || true
+          export LONG_NAME_PREFIX="b$(printf %05d ${{ github.run_number }})-"
+          python bot/main.py --dry-run $FLAG --long-offset ${{ matrix.i }} --long-out bankout --bank-used inbank
       - uses: actions/upload-artifact@v4
         with:
           name: long-${{ matrix.channel }}-${{ matrix.i }}

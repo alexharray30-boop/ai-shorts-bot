@@ -85,7 +85,30 @@ SABZI = [
     ("کھیرا", "Kheera", "1f952"), ("بینگن", "Baingan", "1f346"), ("مکئی", "Makai", "1f33d"),
     ("مرچ", "Mirch", "1f336"), ("لہسن", "Lehsan", "1f9c4"),
 ]
-ITEMS = {"harf": LETTERS, "ginti": GINTI, "rang": RANG, "janwar": JANWAR, "phal": PHAL, "sabzi": SABZI}
+# Round 3 (Dec 2026): new words for the 8+ minute videos (simple, everyday Urdu; emoji shows the real thing)
+JISM = [  # body parts
+    ("آنکھ", "Aankh", "1f441"), ("ناک", "Naak", "1f443"), ("کان", "Kaan", "1f442"), ("منہ", "Munh", "1f444"),
+    ("دانت", "Daant", "1f9b7"), ("زبان", "Zaban", "1f445"), ("ہاتھ", "Haath", "270b"), ("انگلی", "Ungli", "261d"),
+    ("بازو", "Baazu", "1f4aa"), ("ٹانگ", "Taang", "1f9b5"), ("پاؤں", "Paon", "1f9b6"), ("دماغ", "Dimagh", "1f9e0"),
+    ("دل", "Dil", "1fac0"), ("ہڈی", "Haddi", "1f9b4"),
+]
+SAWARI = [  # vehicles
+    ("گاڑی", "Gaari", "1f697"), ("بس", "Bus", "1f68c"), ("ریل گاڑی", "Rail Gaari", "1f686"),
+    ("ہوائی جہاز", "Hawai Jahaz", "2708"), ("کشتی", "Kashti", "26f5"), ("سائیکل", "Cycle", "1f6b2"),
+    ("موٹر سائیکل", "Motor Cycle", "1f3cd"), ("رکشہ", "Rickshaw", "1f6fa"), ("ٹرک", "Truck", "1f69a"),
+    ("ہیلی کاپٹر", "Helicopter", "1f681"), ("ٹریکٹر", "Tractor", "1f69c"), ("ایمبولینس", "Ambulance", "1f691"),
+]
+JANWAR2 = [  # more animals and birds (none of them is in JANWAR)
+    ("چڑیا", "Chiriya", "1f426"), ("کبوتر", "Kabootar", "1f54a"), ("مور", "Mor", "1f99a"), ("الو", "Ullu", "1f989"),
+    ("عقاب", "Uqaab", "1f985"), ("ہنس", "Hans", "1f9a2"), ("پینگوئن", "Penguin", "1f427"), ("ریچھ", "Reechh", "1f43b"),
+    ("لومڑی", "Lomri", "1f98a"), ("بھیڑیا", "Bheriya", "1f43a"), ("ہرن", "Hiran", "1f98c"), ("زیبرا", "Zebra", "1f993"),
+    ("گینڈا", "Gainda", "1f98f"), ("پانڈا", "Panda", "1f43c"), ("کینگرو", "Kangaroo", "1f998"),
+    ("مینڈک", "Maindak", "1f438"), ("سانپ", "Saanp", "1f40d"), ("کچھوا", "Kachhua", "1f422"),
+    ("مگرمچھ", "Magarmachh", "1f40a"), ("تتلی", "Titli", "1f98b"), ("شہد کی مکھی", "Shehad ki Makhi", "1f41d"),
+    ("چیونٹی", "Chyunti", "1f41c"),
+]
+ITEMS = {"harf": LETTERS, "ginti": GINTI, "rang": RANG, "janwar": JANWAR, "phal": PHAL, "sabzi": SABZI,
+         "jism": JISM, "sawari": SAWARI, "janwar2": JANWAR2}
 # what each Short teaches, in turn (letters most often)
 SCHEDULE = ["harf", "janwar", "harf", "phal", "harf", "ginti", "harf", "rang", "harf", "sabzi"]
 INFO = {  # banner on screen, intro lines, intro voice, title words
@@ -95,6 +118,9 @@ INFO = {  # banner on screen, intro lines, intro voice, title words
     "janwar": ("JANWAR", ["JANWARON", "KE NAAM!"], "آئیے جانوروں کے نام سیکھتے ہیں!", "Janwaron ke Naam"),
     "phal": ("PHAL", ["PHALON", "KE NAAM!"], "آئیے پھلوں کے نام سیکھتے ہیں!", "Phalon ke Naam"),
     "sabzi": ("SABZIYAN", ["SABZIYON", "KE NAAM!"], "آئیے سبزیوں کے نام سیکھتے ہیں!", "Sabziyon ke Naam"),
+    "jism": ("JISM", ["JISM KE", "HISSE!"], "آئیے جسم کے حصوں کے نام سیکھتے ہیں!", "Jism ke Hisse"),
+    "sawari": ("SAWARIYAN", ["SAWARIYON", "KE NAAM!"], "آئیے سواریوں کے نام سیکھتے ہیں!", "Sawariyon ke Naam"),
+    "janwar2": ("JANWAR", ["JANWAR", "AUR PARINDE!"], "آئیے جانوروں اور پرندوں کے نام سیکھتے ہیں!", "Janwar aur Parinde"),
 }
 OUTRO = (["SUBSCRIBE", "& SHARE!"], "امی ابو، چینل سبسکرائب کریں اور دوستوں کے ساتھ ضرور شیئر کریں!",
          "SUBSCRIBE  •  SHARE")
@@ -244,7 +270,9 @@ def _thing(kind, banner):
 
 
 janwar, phal, sabzi = _thing("janwar", "JANWAR"), _thing("phal", "PHAL"), _thing("sabzi", "SABZIYAN")
-FN = {"harf": harf, "ginti": ginti, "rang": rang, "janwar": janwar, "phal": phal, "sabzi": sabzi}
+jism, sawari, janwar2 = _thing("jism", "JISM"), _thing("sawari", "SAWARIYAN"), _thing("janwar2", "JANWAR")
+FN = {"harf": harf, "ginti": ginti, "rang": rang, "janwar": janwar, "phal": phal, "sabzi": sabzi,
+      "jism": jism, "sawari": sawari, "janwar2": janwar2}
 TAGS = ["urdu qaida", "urdu qaida for kids", "alif bay pay", "urdu haroof e tahaji", "urdu for kids",
         "learn urdu for kids", "urdu alphabet", "kids urdu learning", "nursery urdu", "urdu ginti",
         "rangon ke naam", "janwaron ke naam", "phalon ke naam urdu"]
@@ -287,12 +315,13 @@ def pick(workdir, final, history, force_format=None):
 
 # ------------------------------------------------------------------ 8+ minute landscape videos
 def make_long(main_module, workdir, final, history):
-    """Week by week: the whole Qaida (34 letters), then janwar + phal + sabzi (34 words)."""
+    """In turn: the whole Qaida (34 letters); janwar + phal + sabzi (34); ginti + rang + jism (34);
+    janwar aur parinde + sawariyan (34). Each about 8.4 minutes."""
     global _queue
     make(main_module)
     kids.ROUND_SECONDS = 14.5  # 34 x 14.5 s + intro + outro = about 8.4 minutes
     done = sum(1 for h in history if str(h.get("format", "")).startswith("qaida_long8"))
-    kind = "harf" if done % 2 == 0 else "mix"
+    kind = ["harf", "mix", "gr", "js"][done % 4]
     if kind == "harf":
         _queue = list(range(len(LETTERS)))
         _set_info("harf", len(LETTERS))
@@ -300,19 +329,27 @@ def make_long(main_module, workdir, final, history):
         title = "Urdu Qaida for Kids 📖 Alif se Yay tak Poora Qaida | Urdu Haroof-e-Tahaji | Alif Bay Pay"
         desc_top = "Poora Urdu Qaida ek video mein! Alif se Yay tak har harf, aasaan lafz aur tasveer ke saath."
     else:
-        order = [("janwar", i) for i in range(len(JANWAR))] + [("phal", i) for i in range(len(PHAL))] + \
-                [("sabzi", i) for i in range(len(SABZI))]
+        MIXES = {
+            "mix": (["janwar", "phal", "sabzi"], ["JANWAR", "PHAL • SABZI"], "آئیے جانوروں، پھلوں اور سبزیوں کے نام سیکھتے ہیں!",
+                    "Janwar, Phal aur Sabziyon ke Naam Urdu Mein 📖 Bachon ke Liye | Kids Urdu Learning",
+                    "Janwaron, phalon aur sabziyon ke naam Urdu mein, tasveeron aur saaf awaaz ke saath."),
+            "gr": (["ginti", "rang", "jism"], ["GINTI • RANG", "JISM KE HISSE"], "آئیے گنتی، رنگ اور جسم کے حصوں کے نام سیکھتے ہیں!",
+                   "Urdu Ginti, Rang aur Jism ke Hisse 📖 Bachon ke Liye | Kids Urdu Learning",
+                   "Urdu ginti 1 se 10, rangon ke naam aur jism ke hisson ke naam, tasveeron aur saaf awaaz ke saath."),
+            "js": (["janwar2", "sawari"], ["JANWAR", "SAWARIYAN"], "آئیے جانوروں، پرندوں اور سواریوں کے نام سیکھتے ہیں!",
+                   "Janwar, Parinde aur Sawariyan Urdu Mein 📖 Bachon ke Liye | Kids Urdu Learning",
+                   "Janwaron, parindon aur sawariyon ke naam Urdu mein, tasveeron aur saaf awaaz ke saath."),
+        }
+        kinds, banner, voice, title, desc_top = MIXES[kind]
+        order = [(k, i) for k in kinds for i in range(len(ITEMS[k]))]
 
         def mix(workdir_, final_, used):
             k, i = order.pop(0)
             _queue.insert(0, i)
             return FN[k](workdir_, final_, used)
         _queue = []
-        kids.STYLE["long_info"] = {"mix": (["JANWAR", "PHAL • SABZI"], "آئیے جانوروں، پھلوں اور سبزیوں کے نام سیکھتے ہیں!",
-                                           ["mix"])}
+        kids.STYLE["long_info"] = {"mix": (banner, voice, ["mix"])}
         fn, n = mix, len(order)
-        title = "Janwar, Phal aur Sabziyon ke Naam Urdu Mein 📖 Bachon ke Liye | Kids Urdu Learning"
-        desc_top = "Janwaron, phalon aur sabziyon ke naam Urdu mein, tasveeron aur saaf awaaz ke saath."
     vertical = workdir / "vertical.mp4"
     meta = kids.pick_long(workdir, vertical, [], fn, rounds=n)
     kids.to_landscape(vertical, final)
@@ -343,7 +380,8 @@ def thumbnail(path, kind):
     d.rectangle([10, 10, w - 10, h - 10], outline=(255, 235, 59), width=12)
     tmp = path.parent / "thumb_emoji"
     tmp.mkdir(exist_ok=True)
-    codes = ["1f4d6", "1f347", "1f431"] if kind == "harf" else ["1f981", "1f34e", "1f955"]
+    codes = {"harf": ["1f4d6", "1f347", "1f431"], "mix": ["1f981", "1f34e", "1f955"],
+             "gr": ["1f522", "1f308", "1f442"], "js": ["1f99a", "1f697", "2708"]}[kind]
     for k, code in enumerate(codes):
         try:
             em = kids.emoji(code, 230, tmp)
@@ -362,7 +400,9 @@ def thumbnail(path, kind):
             M.log("thumbnail letters skipped:", e)
         lines = [("URDU QAIDA", 120, (255, 255, 255)), ("Alif se Yay", 80, (255, 235, 59))]
     else:
-        lines = [("JANWAR", 110, (255, 255, 255)), ("PHAL • SABZI", 90, (255, 235, 59)), ("Urdu Mein", 70, (255, 255, 255))]
+        words = {"mix": ("JANWAR", "PHAL • SABZI"), "gr": ("GINTI • RANG", "JISM KE HISSE"),
+                 "js": ("JANWAR", "SAWARIYAN")}[kind]
+        lines = [(words[0], 110, (255, 255, 255)), (words[1], 90, (255, 235, 59)), ("Urdu Mein", 70, (255, 255, 255))]
     y = 80
     for text, size, col in lines:
         fnt, wl, sz = M.fit_text(text, 820, 200, size, "Black")
