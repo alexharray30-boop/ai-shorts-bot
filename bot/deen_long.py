@@ -24,8 +24,14 @@ PARTS = [
     ("dua", "quran2"),
     # Round 4: Quran surahs, Arabic from quran.com + Urdu translation of Maulana Fateh Muhammad Jalandhari
     ("quran", "akhri10"), ("quran", "mulk"), ("quran", "s99"), ("quran", "kahf"), ("quran", "rahman"), ("quran", "s93"),
+    # Round 5: 20 more Quran parts (same sources)
+    ("quran", "naba"), ("quran", "yaseen1"), ("quran", "naziat"), ("quran", "yaseen2"), ("quran", "abasa"),
+    ("quran", "waqiah"), ("quran", "infitar"), ("quran", "hujurat"), ("quran", "inshiqaq"), ("quran", "luqman"),
+    ("quran", "ala"), ("quran", "sajdah"), ("quran", "balad"), ("quran", "maryam1"), ("quran", "muzzammil"),
+    ("quran", "maryam2"), ("quran", "qiyamah"), ("quran", "yusuf1"), ("quran", "yusuf2"), ("quran", "yusuf3"),
 ]
 QURAN = json.loads((pathlib.Path(__file__).with_name("deen_quran.json")).read_text(encoding="utf-8"))
+SURAH_AYAAT = {12: 111, 18: 110, 19: 98, 36: 83}  # parts that start in the middle of these surahs (quran.com counts)
 URDU_SAW = " صلی اللہ علیہ وسلم "
 # Urdu number words 1-99 (the voice says "naam number chhattees", never the Arabic name itself)
 URDU_1_99 = ("ایک دو تین چار پانچ چھ سات آٹھ نو دس گیارہ بارہ تیرہ چودہ پندرہ سولہ سترہ اٹھارہ انیس بیس "
@@ -35,6 +41,21 @@ URDU_1_99 = ("ایک دو تین چار پانچ چھ سات آٹھ نو دس گ
              "سڑسٹھ اڑسٹھ انہتر ستر اکہتر بہتر تہتر چوہتر پچھتر چھہتر ستتر اٹھہتر اناسی اسی اکاسی بیاسی تراسی "
              "چوراسی پچاسی چھیاسی ستاسی اٹھاسی نواسی نوے اکانوے بانوے ترانوے چورانوے پچانوے چھیانوے ستانوے "
              "اٹھانوے ننانوے").split()
+
+
+def urdu_num(n):
+    if n < 100:
+        return URDU_1_99[n - 1]
+    return "ایک سو" if n == 100 else f"ایک سو {URDU_1_99[n - 101]}"
+
+
+# heartfelt lines (no reward or promise is claimed that the sources do not give)
+LONG_MID = "اگر یہ ویڈیو آپ کے دل کو اچھی لگ رہی ہے، تو ابھی اسے اپنے گھر والوں کو بھیج دیں، اور چینل سبسکرائب کر لیں۔"
+LONG_OUTROS = [
+    "نیکی کی بات آگے پہنچانا بھی نیکی ہے۔ یہ ویڈیو اپنے پیاروں کے ساتھ ضرور شیئر کریں، اور ایسی مزید ویڈیوز کے لیے چینل سبسکرائب کریں۔ اللہ حافظ۔",
+    "کیا پتا آپ کا ایک شیئر کسی پریشان دل کو اللہ کی یاد دلا دے۔ یہ ویڈیو آگے ضرور بھیجیں، اور چینل سبسکرائب کر لیں۔ اللہ حافظ۔",
+    "اپنی امی، ابو اور بہن بھائیوں کو یہ ویڈیو بھیجیں تاکہ وہ بھی سیکھ سکیں، اور روز نئی ویڈیو کے لیے چینل سبسکرائب کریں۔ اللہ حافظ۔",
+]
 DUA_GROUPS = {
     "daily": ("Roz Ki 18 Masnoon Duaen", "روز کی اٹھارہ مسنون دعائیں",
               [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 16, 20, 28, 29, 30, 31, 35, 32]),
@@ -88,9 +109,15 @@ def _items(part):
             s, n = it["surah"], it["ayat"]
             voice, chapter = [], None
             if prev != (s, n - 1):  # a surah (or a new range of it) starts here
-                head_line = it["name_u"] if n == 1 else f"{it['name_u']} کی آخری دس آیات"
+                last = max(x["ayat"] for x in QURAN[part[1]]["items"] if x["surah"] == s)
+                total = SURAH_AYAAT.get(s)
+                if n == 1:
+                    head_line, chapter = it["name_u"], it["name_r"]
+                elif total and last == total and last - n + 1 == 10:
+                    head_line, chapter = f"{it['name_u']} کی آخری دس آیات", f"{it['name_r']} - Aakhri 10 Aayaat"
+                else:
+                    head_line, chapter = f"{it['name_u']}، آیت نمبر {urdu_num(n)} سے", f"{it['name_r']} - Ayat {n} se"
                 voice.append(head_line)
-                chapter = it["name_r"] if n == 1 else f"{it['name_r']} - Aakhri 10 Aayaat"
             voice.append(it["urdu"].replace("ﷺ", URDU_SAW))
             out.append(dict(
                 head="QURAN PAK", icon="1f4d6", sub=it["name_r"], arabic=it["arabic"], ar_size=230,
@@ -118,7 +145,8 @@ def _intro_outro(part, items):
         intro = f"آئیے پڑھتے اور سمجھتے ہیں: {QURAN[part[1]]['title_u']}، مولانا فتح محمد جالندھری کے اردو ترجمے کے ساتھ۔"
     else:
         intro = f"آئیے سیکھتے ہیں: {DUA_GROUPS[part[1]][1]}، اردو ترجمہ اور حوالے کے ساتھ۔"
-    outro = "یہ ویڈیو اپنے گھر والوں کے ساتھ شیئر کریں اور چینل سبسکرائب کریں۔"
+    outro = LONG_OUTROS[sum(map(ord, str(part))) % len(LONG_OUTROS)]
+    items[len(items) // 2]["voice"] = items[len(items) // 2]["voice"] + [LONG_MID]
     items[0]["voice"] = [intro] + items[0]["voice"]
     items[0]["mean_idx"] += 1
     items[-1]["voice"] = items[-1]["voice"] + [outro]

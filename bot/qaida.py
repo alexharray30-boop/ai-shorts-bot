@@ -176,7 +176,7 @@ INFO = {  # banner on screen, intro lines, intro voice, title words
     "islami": ("ISLAMI ALFAAZ", ["ISLAMI", "ALFAAZ!"], "السلام علیکم بچو! آئیے اچھے اسلامی الفاظ سیکھتے ہیں!",
                "Islami Alfaaz"),
 }
-OUTRO = (["SUBSCRIBE", "& SHARE!"], "امی ابو، چینل سبسکرائب کریں اور دوستوں کے ساتھ ضرور شیئر کریں! اللہ حافظ!",
+OUTRO = (["SUBSCRIBE", "& SHARE!"], "امی ابو، اگر آپ کے بچے نے آج کچھ نیا سیکھا، تو یہ ویڈیو دوسرے بچوں کے امی ابو کو بھی بھیجیں، اور چینل سبسکرائب کریں۔ اللہ حافظ!",
          "SUBSCRIBE  •  SHARE")
 
 PALETTES = [  # bright, kid friendly: top, bottom, accent
