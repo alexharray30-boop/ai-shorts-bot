@@ -955,7 +955,7 @@ def save_long_bank(args, final, meta):
         return
     d = pathlib.Path(args.long_out)
     d.mkdir(parents=True, exist_ok=True)
-    name = os.getenv("LONG_NAME_PREFIX", "") + f"{args.long_offset:03d}"
+    name = os.getenv("LONG_NAME") or (os.getenv("LONG_NAME_PREFIX", "") + f"{args.long_offset:03d}")
     shutil.copy(final, d / f"{name}.mp4")
     if final.with_suffix(".jpg").exists():
         shutil.copy(final.with_suffix(".jpg"), d / f"{name}.jpg")

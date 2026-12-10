@@ -50,6 +50,9 @@ jobs:
           LIMIT = {"pk": 2}  # 2 quizzes per run: each job gets every 2nd question (PK_ALLOW), so they never share one
           inc = []
           for ch, n in req.items():
+              if ch == "deen_parts":  # repair: remake these banked Deen videos under the same name, e.g. {"002": "naam:33"}
+                  inc += [{"channel": "deen", "i": 0, "name": name, "part": part} for name, part in n.items()]
+                  continue
               n = min(int(n), LIMIT.get(ch, 8))
               if n <= 0:
                   continue
@@ -101,10 +104,11 @@ jobs:
           mkdir -p inbank
           gh release download "${{ matrix.channel }}-long-bank" -p "*.json" -D inbank 2>/dev/null || true
           export LONG_NAME_PREFIX="b$(printf %05d ${{ github.run_number }})-"
+          if [ -n "${{ matrix.name }}" ]; then export LONG_NAME="${{ matrix.name }}" DEEN_LONG_PART="${{ matrix.part }}"; fi
           python bot/main.py --dry-run $FLAG --long-offset ${{ matrix.i }} --long-out bankout --bank-used inbank
       - uses: actions/upload-artifact@v4
         with:
-          name: long-${{ matrix.channel }}-${{ matrix.i }}
+          name: long-${{ matrix.channel }}-${{ matrix.i }}-${{ matrix.name || 'new' }}
           path: bankout/
           retention-days: 3
 

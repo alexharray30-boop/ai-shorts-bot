@@ -67,6 +67,9 @@ jobs:
 
       - name: Make (and upload) the Short
         if: steps.check.outputs.due == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           if [ "${{ inputs.mode }}" = "test" ]; then
             bash tools/arabic_font_test.sh
@@ -74,7 +77,29 @@ jobs:
             python bot/main.py --bank 1 --bank-formats dua --bank-batch 1 --bank-prefix=-dua --bank-dir out/test
             exit 0
           fi
-          python bot/main.py --force ${{ inputs.format && format('--format {0}', inputs.format) || '' }}
+          if [ -n "${{ inputs.format }}" ]; then
+            python bot/main.py --force --format "${{ inputs.format }}"
+            exit 0
+          fi
+          # 1) next ready Short from the bank (deen-bank.yml), skipping any already posted
+          mkdir -p bankmeta dl
+          gh release download deen-bank -p "*.json" -D bankmeta --clobber 2>/dev/null || true
+          python tools/bank_next.py bankmeta state/deen_history.json > pick.txt || true
+          cat pick.txt
+          for S in $(grep '^STALE' pick.txt | cut -d' ' -f2); do
+            gh release delete-asset deen-bank "$S" -y || true; gh release delete-asset deen-bank "${S%.mp4}.json" -y || true
+          done
+          NEXT=$(grep '^NEXT' pick.txt | cut -d' ' -f2)
+          if [ -n "$NEXT" ]; then
+            echo "Uploading from bank: $NEXT"
+            gh release download deen-bank -p "$NEXT" -p "${NEXT%.mp4}.json" -D dl --clobber
+            python bot/main.py --force --video "dl/$NEXT" --meta "dl/${NEXT%.mp4}.json"
+            gh release delete-asset deen-bank "$NEXT" -y
+            gh release delete-asset deen-bank "${NEXT%.mp4}.json" -y || true
+          else
+            # 2) bank empty: make a fresh Short now
+            python bot/main.py --force
+          fi
 
       - name: Keep the video for 3 days (Actions -> run -> Artifacts)
         if: steps.check.outputs.due == 'true' && always()

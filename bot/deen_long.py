@@ -27,6 +27,14 @@ PARTS = [
 ]
 QURAN = json.loads((pathlib.Path(__file__).with_name("deen_quran.json")).read_text(encoding="utf-8"))
 URDU_SAW = " صلی اللہ علیہ وسلم "
+# Urdu number words 1-99 (the voice says "naam number chhattees", never the Arabic name itself)
+URDU_1_99 = ("ایک دو تین چار پانچ چھ سات آٹھ نو دس گیارہ بارہ تیرہ چودہ پندرہ سولہ سترہ اٹھارہ انیس بیس "
+             "اکیس بائیس تئیس چوبیس پچیس چھبیس ستائیس اٹھائیس انتیس تیس اکتیس بتیس تینتیس چونتیس پینتیس چھتیس "
+             "سینتیس اڑتیس انتالیس چالیس اکتالیس بیالیس تینتالیس چوالیس پینتالیس چھیالیس سینتالیس اڑتالیس انچاس "
+             "پچاس اکیاون باون ترپن چون پچپن چھپن ستاون اٹھاون انسٹھ ساٹھ اکسٹھ باسٹھ تریسٹھ چونسٹھ پینسٹھ چھیاسٹھ "
+             "سڑسٹھ اڑسٹھ انہتر ستر اکہتر بہتر تہتر چوہتر پچھتر چھہتر ستتر اٹھہتر اناسی اسی اکاسی بیاسی تراسی "
+             "چوراسی پچاسی چھیاسی ستاسی اٹھاسی نواسی نوے اکانوے بانوے ترانوے چورانوے پچانوے چھیانوے ستانوے "
+             "اٹھانوے ننانوے").split()
 DUA_GROUPS = {
     "daily": ("Roz Ki 18 Masnoon Duaen", "روز کی اٹھارہ مسنون دعائیں",
               [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 16, 20, 28, 29, 30, 31, 35, 32]),
@@ -70,7 +78,8 @@ def _items(part):
             out.append(dict(
                 head="ALLAH KE 99 NAAM", icon="2728", sub=f"Naam number {i + 1} / 99", arabic=ar, ar_size=420,
                 translit=roman, label="MATLAB", meaning=mean_r, source="",
-                voice=[f"نام نمبر {i + 1}: {p}", f"اس کا مطلب ہے: {mean_u}", f"{p}، یعنی {mean_u}"], mean_idx=1,
+                # the Arabic name is only SHOWN (correct harakat); an Urdu voice would mispronounce it
+                voice=[f"نام نمبر {URDU_1_99[i]}", f"اس کا مطلب ہے: {mean_u}"], mean_idx=1,
                 chapter=f"{i + 1}. {roman} - {mean_r}"))
     elif part[0] == "quran":
         _check_verified("quran", [part[1]])
@@ -104,7 +113,7 @@ def _items(part):
 def _intro_outro(part, items):
     if part[0] == "naam":
         _, a, b = part
-        intro = f"آئیے اللہ تعالیٰ کے خوبصورت نام سیکھتے ہیں، نام نمبر {a + 1} سے {b} تک، اردو مطلب کے ساتھ۔"
+        intro = f"آئیے اللہ تعالیٰ کے خوبصورت نام سیکھتے ہیں، نام نمبر {URDU_1_99[a]} سے {URDU_1_99[b - 1]} تک، اردو مطلب کے ساتھ۔"
     elif part[0] == "quran":
         intro = f"آئیے پڑھتے اور سمجھتے ہیں: {QURAN[part[1]]['title_u']}، مولانا فتح محمد جالندھری کے اردو ترجمے کے ساتھ۔"
     else:
@@ -123,7 +132,13 @@ def next_part(history):
 
 def make_long(M, workdir, final, history):
     deen.make(M)
-    part = next_part(history)
+    import os
+    forced = os.getenv("DEEN_LONG_PART", "")  # bank repair: make exactly this part, e.g. "naam:33"
+    if forced:
+        kind, key = forced.split(":")
+        part = next(p for p in PARTS if p[0] == kind and str(p[1]) == key)
+    else:
+        part = next_part(history)
     items = _items(part)
     _intro_outro(part, items)
 

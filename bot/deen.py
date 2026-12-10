@@ -215,12 +215,30 @@ def render(workdir, final, head_text, icon, sub, arabic, ar_size, translit, labe
     sc.encode(draw, final)
 
 
-def make_name(workdir, final, used):
+# Closing voice lines (written for this channel; no reward or promise is claimed that the sources do not give).
+# The voice NEVER reads Allah's names or Arabic: an Urdu voice reading Arabic letters gets the pronunciation wrong.
+# The name is shown on screen in correct Arabic with its harakat, and in Roman letters.
+NAAM_CTA = [
+    "اللہ کے اس خوبصورت نام کو اپنے بچوں کو بھی سکھائیں، اور یہ ویڈیو اپنے پیاروں کو ضرور بھیجیں۔",
+    "جب بھی دل پریشان ہو، اللہ کو اس کے خوبصورت ناموں سے یاد کریں۔ یہ ویڈیو اپنے گھر والوں کے ساتھ شیئر کریں۔",
+    "نیکی کی بات آگے پہنچانا بھی نیکی ہے۔ یہ ویڈیو شیئر کریں اور چینل سبسکرائب کر لیں۔",
+    "روز اللہ کا ایک نیا نام سیکھنے کے لیے چینل سبسکرائب کریں، اور اپنے دوستوں کو بھی بتائیں۔",
+    "کیا پتا آپ کا ایک شیئر کسی پریشان دل کو اللہ کی یاد دلا دے۔ اسے آگے ضرور بھیجیں۔",
+]
+DUA_CTA = [
+    "اگر یہ دعا آپ کے دل کو چھو گئی ہو، تو اپنے گھر والوں کو ضرور بھیجیں، ہو سکتا ہے یہ کسی کے دل کا سکون بن جائے۔",
+    "نیکی کی بات آگے پہنچانا بھی نیکی ہے۔ یہ دعا اپنے پیاروں کے ساتھ شیئر کریں اور چینل سبسکرائب کریں۔",
+    "اپنی امی، ابو اور بہن بھائیوں کو یہ ویڈیو بھیجیں، تاکہ وہ بھی یہ دعا یاد کر سکیں۔",
+    "روز ایک نئی مسنون دعا سیکھنے کے لیے چینل سبسکرائب کر لیں، اور یہ ویڈیو آگے شیئر کریں۔",
+    "کیا پتا آپ کا ایک شیئر کسی پریشان دل کو اللہ کی یاد دلا دے۔ اسے آگے ضرور بھیجیں۔",
+]
+
+
+def make_name(workdir, final, used, idx=None):
     fresh = [i for i in range(len(NAMES)) if f"naam:{i}" not in used]
-    i = fresh[0] if fresh else random.randrange(len(NAMES))  # in order: 1, 2, 3 ... 99
+    i = idx if idx is not None else (fresh[0] if fresh else random.randrange(len(NAMES)))  # in order: 1, 2 ... 99
     ar, roman, mean_r, mean_u = NAMES[i]
-    voice = [f"اللہ تعالیٰ کا ایک خوبصورت نام: {plain(ar)}", f"اس کا مطلب ہے: {mean_u}",
-             "یہ نام یاد کریں اور آگے شیئر کریں۔"]
+    voice = ["آئیے اللہ تعالیٰ کا ایک خوبصورت نام سیکھتے ہیں۔", f"اس نام کا مطلب ہے: {mean_u}", NAAM_CTA[i % len(NAAM_CTA)]]
     render(workdir, final, "ALLAH KE 99 NAAM", "2728", f"Naam number {i + 1} / 99", ar, M.S(420),
            roman, "MATLAB", mean_r, "", voice)
     # this title pattern gets 5-10x the views of the others (312, 391, 349 vs 28-76)
@@ -230,15 +248,17 @@ def make_name(workdir, final, used):
             "#allah #asmaulhusna #99namesofallah #islam #islamicshorts #urdu #shorts")
     tags = ["allah ke 99 naam", "asma ul husna", "99 names of allah", "allah names with meaning in urdu",
             roman.lower(), "allah ke naam", "islamic shorts", "islam", "urdu islamic", "names of allah"]
-    return {"format": "naam", "key": f"naam:{i}", "title": title, "description": desc, "tags": tags}
+    return {"format": "naam", "key": f"naam:{i}", "keys": [f"naam:{i}"], "title": title, "description": desc, "tags": tags}
 
 
-def make_dua(workdir, final, used):
+def make_dua(workdir, final, used, idx=None):
     fresh = [i for i in OK_DUAS if f"dua:{i}" not in used]
-    i = random.choice(fresh or OK_DUAS)
+    i = idx if idx is not None else random.choice(fresh or OK_DUAS)
+    if i not in OK_DUAS:
+        raise RuntimeError(f"dua {i} is not verified - refusing to make the video")
     t_r, t_u, _typed, tr, mean_r, mean_u, src = DUAS[i]
     ar = VERIFIED["duas"][str(i)]["arabic"]
-    voice = [t_u, f"اس کا ترجمہ ہے: {mean_u}", "یہ دعا یاد کریں اور آگے شیئر کریں۔"]
+    voice = [t_u, f"اس کا ترجمہ ہے: {mean_u}", DUA_CTA[i % len(DUA_CTA)]]
     render(workdir, final, "MASNOON DUA", "1f932", t_r, ar, M.S(230), tr, "TARJUMA", mean_r, f"Hawala: {src}", voice)
     title = f"{t_r} 🤲 Masnoon Dua #shorts"
     if len(title) > 95:
@@ -248,7 +268,7 @@ def make_dua(workdir, final, used):
             "#dua #masnoondua #islam #islamicshorts #urdu #shorts")
     tags = ["masnoon dua", "dua in urdu", "masnoon duain", t_r.lower()[:60], "daily duas", "islamic dua",
             "islamic shorts", "islam", "urdu islamic", "dua with urdu translation"]
-    return {"format": "dua", "key": f"dua:{i}", "title": title, "description": desc, "tags": tags}
+    return {"format": "dua", "key": f"dua:{i}", "keys": [f"dua:{i}"], "title": title, "description": desc, "tags": tags}
 
 
 FORMATS = {"naam": make_name, "dua": make_dua}
@@ -259,6 +279,13 @@ def pick(workdir, final, history, force_format=None):
     for h in history:
         used.add(h.get("key", ""))
         used.update(h.get("keys", []))
+    item = os.getenv("DEEN_ITEM", "")  # video bank: exactly this item, e.g. "naam:12" or "dua:40"
+    if item:
+        kind, idx = item.split(":")
+        meta = FORMATS[kind](workdir, final, used, idx=int(idx))
+        meta["made_for_kids"] = False
+        meta["channel"] = "deen"
+        return meta
     if force_format in FORMATS:
         fn = FORMATS[force_format]
     else:

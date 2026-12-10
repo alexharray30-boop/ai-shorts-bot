@@ -1,0 +1,122 @@
+name: Deen Ki Roshni - make Shorts in advance (video bank)
+
+# Makes ready Shorts (no upload) into the release "deen-bank" as 000.mp4/.json, 001, ...
+# Each video is one exact item - Allah ka naam (in order) or a verified dua - never one already posted
+# or already waiting in the bank. deen.yml uploads the next one from the bank (fresh Short when it is empty).
+# Start: push bank-requests/deen.json ({"count": 100}) or run by hand.
+
+on:
+  push:
+    branches: [main]
+    paths: ["bank-requests/deen.json"]
+  workflow_dispatch:
+    inputs:
+      count:
+        description: "how many Shorts"
+        default: "20"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deen-bank
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          IN_COUNT: ${{ inputs.count }}
+        run: |
+          mkdir -p inbank
+          gh release download deen-bank -p "*.json" -D inbank 2>/dev/null || true
+          python3 - <<'PY'
+          import json, os, pathlib, sys
+          sys.path.insert(0, "bot")
+          from deen_content import NAMES
+          n = int(os.getenv("IN_COUNT") or json.load(open("bank-requests/deen.json"))["count"])
+          verified = json.load(open("bot/deen_verified.json", encoding="utf-8"))
+          hist = json.load(open("state/deen_history.json", encoding="utf-8"))
+          used, names = set(), []
+          for h in hist:
+              used.add(h.get("key", "")); used.update(h.get("keys", []))
+          for jf in sorted(pathlib.Path("inbank").glob("*.json")):
+              m = json.loads(jf.read_text(encoding="utf-8")); used.add(m.get("key", "")); names.append(jf.stem)
+          naam = [f"naam:{i}" for i in range(len(NAMES)) if f"naam:{i}" not in used]
+          dua = [f"dua:{i}" for i in sorted(int(k) for k in verified["duas"]) if f"dua:{i}" not in used]
+          last = hist[-1].get("format") if hist else "dua"
+          order, turn = [], ("dua" if last == "naam" else "naam")
+          while len(order) < n and (naam or dua):
+              src = naam if (turn == "naam" and naam) or not dua else dua
+              order.append(src.pop(0))
+              turn = "dua" if turn == "naam" else "naam"
+          start = max([int(x) for x in names if x.isdigit()] + [-1]) + 1
+          items = [f"{start + k:03d}={it}" for k, it in enumerate(order)]
+          jobs = [{"job": j, "items": ",".join(items[j * 5:(j + 1) * 5])} for j in range((len(items) + 4) // 5)]
+          print(f"{len(items)} Shorts: {items[:4]} ... {items[-2:]}")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write("matrix=" + json.dumps({"include": jobs or [{"job": "none", "items": ""}]}) + "\n")
+          PY
+
+  make:
+    needs: plan
+    if: ${{ !contains(needs.plan.outputs.matrix, 'none') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      CHANNEL: deen
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Install FFmpeg, Arabic font and text shaping
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core fonts-hosny-amiri fonts-noto-core fonts-sil-scheherazade pango1.0-tools
+      - name: Make Shorts ${{ matrix.items }}
+        run: |
+          mkdir -p bankout
+          for pair in $(echo "${{ matrix.items }}" | tr ',' ' '); do
+            name=${pair%%=*}; item=${pair#*=}
+            rm -rf tmp && mkdir -p tmp
+            DEEN_ITEM=$item python bot/main.py --bank 1 --bank-dir tmp --bank-formats "${item%%:*}"
+            mv tmp/*.mp4 "bankout/$name.mp4" && mv tmp/*.json "bankout/$name.json"
+            echo "made $name ($item)"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deen-short-${{ matrix.job }}
+          path: bankout/
+          retention-days: 3
+
+  store:
+    needs: [plan, make]
+    if: ${{ always() && !contains(needs.plan.outputs.matrix, 'none') }}
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: parts
+      - name: Put the Shorts into the deen-bank release
+        run: |
+          gh release view deen-bank >/dev/null 2>&1 || gh release create deen-bank --title deen-bank \
+            --notes "Ready-made Deen Ki Roshni Shorts. deen.yml uploads 000, 001, ... in order."
+          for d in parts/deen-short-*; do gh release upload deen-bank "$d"/* --clobber; done
+          gh release view deen-bank --json assets -q '[.assets[].name | select(endswith(".mp4"))] | length'
