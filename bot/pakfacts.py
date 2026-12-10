@@ -331,7 +331,7 @@ FACTS += [
 ]
 
 _queue = []
-OUTRO = (["SUBSCRIBE", "& SHARE!"], "چینل سبسکرائب کریں اور یہ ویڈیو اپنے دوستوں کے ساتھ ضرور شیئر کریں!",
+OUTRO = (["SUBSCRIBE", "& SHARE!"], "چینل سبسکرائب کریں اور یہ ویڈیو اپنے دوستوں کے ساتھ ضرور شیئر کریں! اللہ حافظ!",
          "SUBSCRIBE  •  SHARE")
 
 PALETTES = [  # deep green / navy, gold accent
@@ -340,7 +340,7 @@ PALETTES = [  # deep green / navy, gold accent
     ((20, 83, 45), (5, 30, 18), (255, 255, 255)),
 ]
 LONG_INFO = {
-    "fact": (["PAKISTAN", "FACTS!"], "پاکستان کے بارے میں پانچ دلچسپ باتیں!", ["Pakistan Facts 🇵🇰"]),
+    "fact": (["PAKISTAN", "FACTS!"], "السلام علیکم! آئیے جانتے ہیں پاکستان کے بارے میں پانچ دلچسپ باتیں!", ["Pakistan Facts 🇵🇰"]),
 }
 M = None
 
@@ -423,7 +423,7 @@ def make_long(main_module, workdir, final, history):
     done = sum(1 for h in history if h.get("format") == "pkfacts_long")
     start = (done * LONG_N) % len(FACTS)
     _queue = [(start + k) % len(FACTS) for k in range(LONG_N)]
-    kids.STYLE["long_info"] = {"fact": (["PAKISTAN", "40 FACTS!"], "پاکستان کے بارے میں چالیس دلچسپ باتیں!", ["x"])}
+    kids.STYLE["long_info"] = {"fact": (["PAKISTAN", "40 FACTS!"], "السلام علیکم! آئیے جانتے ہیں پاکستان کے بارے میں چالیس دلچسپ باتیں!", ["x"])}
     vertical = workdir / "vertical.mp4"
     meta = kids.pick_long(workdir, vertical, [], fact, rounds=LONG_N)
     kids.to_landscape(vertical, final)

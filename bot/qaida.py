@@ -138,30 +138,45 @@ KAPRE = [  # clothes
     ("ٹوپی", "Topi", "1f9e2"), ("جراب", "Jurab", "1f9e6"), ("دستانہ", "Dastana", "1f9e4"), ("مفلر", "Muffler", "1f9e3"),
 ]
 SHAKAL = [("دائرہ", "Daira", "1f534"), ("چوکور", "Chaukor", "1f7e6"), ("تکون", "Tikon", "1f53a")]  # shapes
+# Islami alfaaz for kids: (words as written in Urdu, roman, emoji, when we say them) - everyday adab, nothing disputed
+ISLAMI = [
+    ("بسم اللہ", "Bismillah", "1f37d", "ہر اچھا کام شروع کرتے وقت"),
+    ("السلام علیکم", "Assalam-o-Alaikum", "1f44b", "کسی سے ملتے وقت"),
+    ("وعلیکم السلام", "Wa Alaikum Assalam", "1f91d", "سلام کا جواب دیتے وقت"),
+    ("الحمد للہ", "Alhamdulillah", "1f60a", "اللہ کا شکر ادا کرتے وقت"),
+    ("سبحان اللہ", "SubhanAllah", "1f308", "اللہ کی بنائی ہوئی خوبصورت چیز دیکھ کر"),
+    ("ماشاء اللہ", "MashaAllah", "1f31f", "کسی کی اچھی چیز دیکھ کر"),
+    ("ان شاء اللہ", "InshaAllah", "1f4c5", "آنے والے کسی کام کا ارادہ کرتے وقت"),
+    ("جزاک اللہ", "JazakAllah", "1f381", "کسی کا شکریہ ادا کرتے وقت"),
+    ("استغفر اللہ", "Astaghfirullah", "1f932", "غلطی ہو جائے تو اللہ سے معافی مانگتے وقت"),
+    ("اللہ اکبر", "Allahu Akbar", "1f54c", "اذان اور نماز میں"),
+]
 ITEMS = {"harf": LETTERS, "ginti": GINTI, "rang": RANG, "janwar": JANWAR, "phal": PHAL, "sabzi": SABZI,
          "jism": JISM, "sawari": SAWARI, "janwar2": JANWAR2, "ginti2": GINTI2, "qudrat": QUDRAT, "ghar": GHAR,
-         "khilone": KHILONE, "khana": KHANA, "kapre": KAPRE, "shakal": SHAKAL}
+         "khilone": KHILONE, "khana": KHANA, "kapre": KAPRE, "shakal": SHAKAL, "islami": ISLAMI}
 # what each Short teaches, in turn (letters most often)
-SCHEDULE = ["harf", "janwar", "harf", "phal", "harf", "ginti", "harf", "rang", "harf", "sabzi"]
+SCHEDULE = ["harf", "janwar", "harf", "phal", "islami", "ginti", "harf", "rang", "harf", "sabzi"]
 INFO = {  # banner on screen, intro lines, intro voice, title words
-    "harf": ("URDU QAIDA", ["URDU", "QAIDA!"], "آئیے اردو کے حروف سیکھتے ہیں!", "Urdu Qaida"),
-    "ginti": ("URDU GINTI", ["URDU", "GINTI!"], "آئیے اردو میں گنتی سیکھتے ہیں!", "Urdu Ginti"),
-    "rang": ("RANG", ["RANG", "SEEKHEIN!"], "آئیے رنگوں کے نام سیکھتے ہیں!", "Rangon ke Naam"),
-    "janwar": ("JANWAR", ["JANWARON", "KE NAAM!"], "آئیے جانوروں کے نام سیکھتے ہیں!", "Janwaron ke Naam"),
-    "phal": ("PHAL", ["PHALON", "KE NAAM!"], "آئیے پھلوں کے نام سیکھتے ہیں!", "Phalon ke Naam"),
-    "sabzi": ("SABZIYAN", ["SABZIYON", "KE NAAM!"], "آئیے سبزیوں کے نام سیکھتے ہیں!", "Sabziyon ke Naam"),
-    "jism": ("JISM", ["JISM KE", "HISSE!"], "آئیے جسم کے حصوں کے نام سیکھتے ہیں!", "Jism ke Hisse"),
-    "sawari": ("SAWARIYAN", ["SAWARIYON", "KE NAAM!"], "آئیے سواریوں کے نام سیکھتے ہیں!", "Sawariyon ke Naam"),
-    "janwar2": ("JANWAR", ["JANWAR", "AUR PARINDE!"], "آئیے جانوروں اور پرندوں کے نام سیکھتے ہیں!", "Janwar aur Parinde"),
-    "ginti2": ("URDU GINTI", ["URDU", "GINTI!"], "آئیے گیارہ سے بیس تک گنتی سیکھتے ہیں!", "Urdu Ginti 11-20"),
-    "qudrat": ("QUDRAT", ["QUDRAT KI", "CHEEZEIN!"], "آئیے قدرت کی چیزوں کے نام سیکھتے ہیں!", "Qudrat ki Cheezein"),
-    "ghar": ("GHAR", ["GHAR KI", "CHEEZEIN!"], "آئیے گھر کی چیزوں کے نام سیکھتے ہیں!", "Ghar ki Cheezein"),
-    "khilone": ("KHILONE", ["KHILONON", "KE NAAM!"], "آئیے کھلونوں کے نام سیکھتے ہیں!", "Khilonon ke Naam"),
-    "khana": ("KHANA", ["KHANE KI", "CHEEZEIN!"], "آئیے کھانے پینے کی چیزوں کے نام سیکھتے ہیں!", "Khane ki Cheezein"),
-    "kapre": ("KAPRE", ["KAPRON", "KE NAAM!"], "آئیے کپڑوں کے نام سیکھتے ہیں!", "Kapron ke Naam"),
-    "shakal": ("SHAKLEIN", ["SHAKLON", "KE NAAM!"], "آئیے شکلوں کے نام سیکھتے ہیں!", "Shaklon ke Naam"),
+    "harf": ("URDU QAIDA", ["URDU", "QAIDA!"], "السلام علیکم بچو! آئیے اردو کے حروف سیکھتے ہیں!", "Urdu Qaida"),
+    "ginti": ("URDU GINTI", ["URDU", "GINTI!"], "السلام علیکم بچو! آئیے اردو میں گنتی سیکھتے ہیں!", "Urdu Ginti"),
+    "rang": ("RANG", ["RANG", "SEEKHEIN!"], "السلام علیکم بچو! آئیے رنگوں کے نام سیکھتے ہیں!", "Rangon ke Naam"),
+    "janwar": ("JANWAR", ["JANWARON", "KE NAAM!"], "السلام علیکم بچو! آئیے جانوروں کے نام سیکھتے ہیں!", "Janwaron ke Naam"),
+    "phal": ("PHAL", ["PHALON", "KE NAAM!"], "السلام علیکم بچو! آئیے پھلوں کے نام سیکھتے ہیں!", "Phalon ke Naam"),
+    "sabzi": ("SABZIYAN", ["SABZIYON", "KE NAAM!"], "السلام علیکم بچو! آئیے سبزیوں کے نام سیکھتے ہیں!", "Sabziyon ke Naam"),
+    "jism": ("JISM", ["JISM KE", "HISSE!"], "السلام علیکم بچو! آئیے جسم کے حصوں کے نام سیکھتے ہیں!", "Jism ke Hisse"),
+    "sawari": ("SAWARIYAN", ["SAWARIYON", "KE NAAM!"], "السلام علیکم بچو! آئیے سواریوں کے نام سیکھتے ہیں!", "Sawariyon ke Naam"),
+    "janwar2": ("JANWAR", ["JANWAR", "AUR PARINDE!"], "السلام علیکم بچو! آئیے جانوروں اور پرندوں کے نام سیکھتے ہیں!", "Janwar aur Parinde"),
+    "ginti2": ("URDU GINTI", ["URDU", "GINTI!"], "السلام علیکم بچو! آئیے گیارہ سے بیس تک گنتی سیکھتے ہیں!", "Urdu Ginti 11-20"),
+    "qudrat": ("QUDRAT", ["QUDRAT KI", "CHEEZEIN!"], "السلام علیکم بچو! آئیے قدرت کی چیزوں کے نام سیکھتے ہیں!", "Qudrat ki Cheezein"),
+    "ghar": ("GHAR", ["GHAR KI", "CHEEZEIN!"], "السلام علیکم بچو! آئیے گھر کی چیزوں کے نام سیکھتے ہیں!", "Ghar ki Cheezein"),
+    "khilone": ("KHILONE", ["KHILONON", "KE NAAM!"], "السلام علیکم بچو! آئیے کھلونوں کے نام سیکھتے ہیں!", "Khilonon ke Naam"),
+    "khana": ("KHANA", ["KHANE KI", "CHEEZEIN!"], "السلام علیکم بچو! آئیے کھانے پینے کی چیزوں کے نام سیکھتے ہیں!", "Khane ki Cheezein"),
+    "kapre": ("KAPRE", ["KAPRON", "KE NAAM!"], "السلام علیکم بچو! آئیے کپڑوں کے نام سیکھتے ہیں!", "Kapron ke Naam"),
+    "shakal": ("SHAKLEIN", ["SHAKLON", "KE NAAM!"], "السلام علیکم بچو! آئیے شکلوں کے نام سیکھتے ہیں!", "Shaklon ke Naam"),
+    "islami": ("ISLAMI ALFAAZ", ["ISLAMI", "ALFAAZ!"], "السلام علیکم بچو! آئیے اچھے اسلامی الفاظ سیکھتے ہیں!",
+               "Islami Alfaaz"),
 }
-OUTRO = (["SUBSCRIBE", "& SHARE!"], "امی ابو، چینل سبسکرائب کریں اور دوستوں کے ساتھ ضرور شیئر کریں!",
+OUTRO = (["SUBSCRIBE", "& SHARE!"], "امی ابو، چینل سبسکرائب کریں اور دوستوں کے ساتھ ضرور شیئر کریں! اللہ حافظ!",
          "SUBSCRIBE  •  SHARE")
 
 PALETTES = [  # bright, kid friendly: top, bottom, accent
@@ -314,11 +329,22 @@ qudrat, ghar, khilone = _thing("qudrat", "QUDRAT"), _thing("ghar", "GHAR"), _thi
 khana, kapre, shakal = _thing("khana", "KHANA"), _thing("kapre", "KAPRE"), _thing("shakal", "SHAKLEIN")
 
 
+def islami(workdir, final, used):
+    i = _queue.pop(0)
+    word, roman, code, when = ISLAMI[i]
+    col = random.choice(COLORS)
+    top = _circle(kids.emoji(code, M.S(820), workdir), col)
+    lines = [word, f"{when} ہم کہتے ہیں: {word}", f"{word}!"] + ([word] if _long_round() else [])
+    _render(workdir, final, "ISLAMI ALFAAZ", top, None, word, roman, lines, i + 91)
+    return {"format": "islami", "key": f"islami:{i}", "line": f"{word} ({roman}) - {when}", "title": "",
+            "description": "Bachon ke liye Islami alfaaz aur unka sahi istemal 🕌", "tags": TAGS}
+
+
 def ginti2(workdir, final, used):
     return ginti(workdir, final, used, table=GINTI2, kind="ginti2")
 FN = {"harf": harf, "ginti": ginti, "rang": rang, "janwar": janwar, "phal": phal, "sabzi": sabzi,
       "jism": jism, "sawari": sawari, "janwar2": janwar2, "ginti2": ginti2, "qudrat": qudrat, "ghar": ghar,
-      "khilone": khilone, "khana": khana, "kapre": kapre, "shakal": shakal}
+      "khilone": khilone, "khana": khana, "kapre": kapre, "shakal": shakal, "islami": islami}
 TAGS = ["urdu qaida", "urdu qaida for kids", "alif bay pay", "urdu haroof e tahaji", "urdu for kids",
         "learn urdu for kids", "urdu alphabet", "kids urdu learning", "nursery urdu", "urdu ginti",
         "rangon ke naam", "janwaron ke naam", "phalon ke naam urdu"]
@@ -376,21 +402,21 @@ def make_long(main_module, workdir, final, history):
         desc_top = "Poora Urdu Qaida ek video mein! Alif se Yay tak har harf, aasaan lafz aur tasveer ke saath."
     else:
         MIXES = {
-            "mix": (["janwar", "phal", "sabzi"], ["JANWAR", "PHAL • SABZI"], "آئیے جانوروں، پھلوں اور سبزیوں کے نام سیکھتے ہیں!",
+            "mix": (["janwar", "phal", "sabzi"], ["JANWAR", "PHAL • SABZI"], "السلام علیکم بچو! آئیے جانوروں، پھلوں اور سبزیوں کے نام سیکھتے ہیں!",
                     "Janwar, Phal aur Sabziyon ke Naam Urdu Mein 📖 Bachon ke Liye | Kids Urdu Learning",
                     "Janwaron, phalon aur sabziyon ke naam Urdu mein, tasveeron aur saaf awaaz ke saath."),
-            "gr": (["ginti", "rang", "jism"], ["GINTI • RANG", "JISM KE HISSE"], "آئیے گنتی، رنگ اور جسم کے حصوں کے نام سیکھتے ہیں!",
+            "gr": (["ginti", "rang", "jism"], ["GINTI • RANG", "JISM KE HISSE"], "السلام علیکم بچو! آئیے گنتی، رنگ اور جسم کے حصوں کے نام سیکھتے ہیں!",
                    "Urdu Ginti, Rang aur Jism ke Hisse 📖 Bachon ke Liye | Kids Urdu Learning",
                    "Urdu ginti 1 se 10, rangon ke naam aur jism ke hisson ke naam, tasveeron aur saaf awaaz ke saath."),
-            "js": (["janwar2", "sawari"], ["JANWAR", "SAWARIYAN"], "آئیے جانوروں، پرندوں اور سواریوں کے نام سیکھتے ہیں!",
+            "js": (["janwar2", "sawari"], ["JANWAR", "SAWARIYAN"], "السلام علیکم بچو! آئیے جانوروں، پرندوں اور سواریوں کے نام سیکھتے ہیں!",
                    "Janwar, Parinde aur Sawariyan Urdu Mein 📖 Bachon ke Liye | Kids Urdu Learning",
                    "Janwaron, parindon aur sawariyon ke naam Urdu mein, tasveeron aur saaf awaaz ke saath."),
             "qg": (["qudrat", "ghar", "khilone"], ["QUDRAT • GHAR", "KHILONE"],
-                   "آئیے قدرت کی چیزوں، گھر کی چیزوں اور کھلونوں کے نام سیکھتے ہیں!",
+                   "السلام علیکم بچو! آئیے قدرت کی چیزوں، گھر کی چیزوں اور کھلونوں کے نام سیکھتے ہیں!",
                    "Qudrat, Ghar ki Cheezein aur Khilone Urdu Mein 📖 Bachon ke Liye | Kids Urdu Learning",
                    "Sooraj, chand, ghar ki cheezon aur khilonon ke naam Urdu mein, tasveeron aur saaf awaaz ke saath."),
             "gk": (["ginti2", "khana", "kapre", "shakal"], ["GINTI 11-20", "KHANA • KAPRE"],
-                   "آئیے گیارہ سے بیس تک گنتی، کھانے کی چیزیں، کپڑے اور شکلیں سیکھتے ہیں!",
+                   "السلام علیکم بچو! آئیے گیارہ سے بیس تک گنتی، کھانے کی چیزیں، کپڑے اور شکلیں سیکھتے ہیں!",
                    "Urdu Ginti 11 se 20, Khana, Kapre aur Shaklein 📖 Bachon ke Liye | Kids Urdu Learning",
                    "Urdu ginti 11 se 20, khane ki cheezon, kapron aur shaklon ke naam Urdu mein, tasveeron ke saath."),
         }

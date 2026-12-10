@@ -287,3 +287,70 @@ def unique_pk_title(meta, history):
     while _norm(f"{label} No. {n}") in used and n < 10000:
         n += 1
     return f"{label} No. {n} | {len(questions) or 5} Naye Sawal"[:90] + " #shorts"
+
+
+# ------------------------------------------------------------------ live tags for Deen, Urdu Qaida, Pakistan Facts
+# Only the TAGS change: titles and descriptions stay exactly as written (no keyword stuffing, nothing misleading).
+TAG_SEEDS = {
+    "deen_naam": ["allah ke 99 naam", "asma ul husna", "allah ke naam", "99 names of allah"],
+    "deen_dua": ["masnoon dua", "dua in urdu", "rozana ki duain", "quran ki duain"],
+    "deen_quran": ["quran urdu tarjuma", "surah urdu tarjuma", "quran pak urdu translation"],
+    "qaida": ["urdu qaida", "alif bay pay", "urdu haroof", "bachon ki urdu", "islamic words for kids"],
+    "pkfacts": ["pakistan facts", "pakistan gk", "pakistan general knowledge", "pakistan ki maloomat"],
+}
+TAG_BLOCK = re.compile(
+    r"\b(song|songs|live|download|apk|mod|status|whatsapp|ringtone|naat|qawwali|tiktok|prank|funny|hindi|"
+    r"video song|cartoon|movie|drama|episode|mp3|pdf|book|\d{4}|"
+    # people's names and other kinds of videos: tags must describe THIS video
+    r"atif|aslam|nouman|ali khan|mishary|sudais|qari|tilawat|recitation|bhejo|gane|gana|kahani|kahaniyan|story|"
+    r"poem|nazam|nazm\w*|english|para|mcqs?|class|sounds|phonics|written|channel|shorts|ptv|bhejen|emotional|"
+    r"lyrics|kitab|writing|ashkal|activities|playgroup|tafseer|quiz|questions?|answers?|only|40|pak id|gaus|"
+    r"nasheed|kabir|batao|bataiye|movies?|supplementary|reader|telugu|tamil|talent|scholar|gks|full|short video|umrah|hajj|pashto|sindhi|punjabi|bangla)\b", re.I)
+# a surah named in a tag must be one this video really has
+SURAH_WORDS = re.compile(r"\b(baqarah|baqara|yaseen|yasin|mulk|rahman|kahf|waqiah|waqia|muzammil|fatiha|ikhlas|naba|"
+                         r"jumma|juma|maryam|yusuf|kausar|falaq|naas|nas|asr|fil|qadr)\b", re.I)
+# a tag must be about the same thing as the video
+TAG_MUST = {"deen_naam": ("allah", "asma"), "deen_dua": ("dua",), "deen_quran": ("quran", "surah"),
+            "qaida": ("urdu", "alif", "haroof", "qaida"), "pkfacts": ("pakistan",)}
+
+
+def _tag_key(meta):
+    ch, fmt = meta.get("channel", ""), str(meta.get("format", ""))
+    if ch == "deen":
+        title = meta.get("title", "").lower()
+        if meta.get("long") and ("surah" in title or "quran ki" in title or "surtein" in title):
+            return "deen_quran"
+        return "deen_naam" if (fmt == "naam" or "99 naam" in title) else "deen_dua"
+    if ch == "qaida":
+        return "qaida"
+    if ch == "story" or fmt.startswith("pkfacts"):
+        return "pkfacts"
+    return None
+
+
+def add_live_tags(meta, log=print):
+    """Adds what people in Pakistan are searching on YouTube right now (YouTube's own suggestions) to the tags."""
+    key = _tag_key(meta)
+    if not key:
+        return meta
+    score = {}
+    title = (meta.get("title", "") + " " + meta.get("description", "")[:300]).lower()
+    for seed in TAG_SEEDS[key]:
+        for pos, s in enumerate(suggestions(seed, "PK")):
+            s = re.sub(r"\s+", " ", s.lower()).strip()
+            if len(s) < 4 or len(s) > 45 or TAG_BLOCK.search(s) or not any(w in s for w in TAG_MUST[key]) \
+                    or any(w.lower() not in title for w in SURAH_WORDS.findall(s)):
+                continue
+            score[s] = score.get(s, 0) + (10 - pos)
+        time.sleep(0.15)
+    live = [k for k, _ in sorted(score.items(), key=lambda kv: -kv[1])][:20]
+    if not live:
+        return meta
+    m = dict(meta)
+    tags = []
+    for t in list(meta.get("tags", [])) + TAG_SEEDS[key] + live:
+        if t.lower() not in (x.lower() for x in tags):
+            tags.append(t)
+    m["tags"] = tags
+    log("live tags:", ", ".join(live[:8]))
+    return m

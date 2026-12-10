@@ -39,7 +39,7 @@ LONG_INFO = {
     "gta": (["GTA 6", "QUIZ!"], "جی ٹی اے سکس کوئز! کیا آپ اصلی گیمر ہیں؟",
             ["GTA 6 Quiz in Urdu 🎮 Sirf Asli Gamer Jawab Dega", "GTA 6 Ke {n} Sawal 🎮 Kitne Sahi Kar Sakte Ho?",
              "GTA 6 Quiz 🌴🚗 Vice City Wapas! Urdu Mein"]),
-    "islami": (["ISLAMI", "QUIZ!"], "اسلامی سوالات! کیا آپ ان کے جواب جانتے ہیں؟",
+    "islami": (["ISLAMI", "QUIZ!"], "السلام علیکم! اسلامی سوالات! کیا آپ ان کے جواب جانتے ہیں؟",
                ["Islamic Quiz in Urdu 🕌 Kya Aap {n} Sawal Ka Jawab Jante Hain?", "Islami Sawal Jawab 🕌 {n} Sawal Urdu Mein",
                 "Islamic GK Quiz Urdu 🕌 Kitne Sahi Kar Sakte Hain?"]),
     "game": (["GAMER", "QUIZ!"], "گیمرز کے لیے کوئز! کیا آپ اصلی گیمر ہیں؟",
