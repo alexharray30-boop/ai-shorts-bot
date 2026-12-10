@@ -185,7 +185,8 @@ def upload(yt, path, meta):
         elif meta.get("made_for_kids"):
             meta = seo.enhance(meta, log)  # live US/UK search phrases
 
-    if os.getenv("SEO", "1") == "1" and (CHANNEL in ("story", "deen") or meta.get("channel") in ("story", "deen", "qaida")):
+    if os.getenv("SEO", "1") == "1" and (CHANNEL in ("story", "deen") or meta.get("channel") in ("story", "deen", "qaida")
+                                         or (meta.get("channel") == "pk" and meta.get("long"))):
         import seo
         try:
             meta = seo.add_live_tags(meta, log)  # tags only: what Pakistan searches on YouTube right now

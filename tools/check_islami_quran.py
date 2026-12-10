@@ -165,3 +165,52 @@ def main_r3():
         assert len(set(q[2])) == 4 and q[2][q[3]] in q[2]
     print(f"OK: round 3, {len(qs)} questions built from quran.com")
     return qs
+
+
+# ------------------------------------------------------------------ round 4 (Dec 2026)
+SURAH4 = dict(SURAH3)
+SURAH4.update({
+    74: ("Surah Muddassir", "سورۃ المدثر"), 75: ("Surah Qiyamah", "سورۃ القیامہ"), 76: ("Surah Dahr", "سورۃ الدہر"),
+    79: ("Surah Naziat", "سورۃ النازعات"), 80: ("Surah Abasa", "سورۃ عبس"), 81: ("Surah Takweer", "سورۃ التکویر"),
+    82: ("Surah Infitar", "سورۃ الانفطار"), 83: ("Surah Mutaffifeen", "سورۃ المطففین"), 84: ("Surah Inshiqaq", "سورۃ الانشقاق"),
+    85: ("Surah Burooj", "سورۃ البروج"), 86: ("Surah Tariq", "سورۃ الطارق"), 88: ("Surah Ghashiyah", "سورۃ الغاشیہ"),
+    89: ("Surah Fajr", "سورۃ الفجر"), 90: ("Surah Balad", "سورۃ البلد"), 91: ("Surah Shams", "سورۃ الشمس"),
+    92: ("Surah Lail", "سورۃ اللیل"),
+})
+NEW4 = [74, 75, 76, 79, 80, 81, 82, 83, 84, 85, 86, 88, 89, 90, 91, 92]
+
+
+def questions_r4(chap):
+    out, k = [], 2
+    for s in NEW4:
+        r, u = SURAH4[s]
+        opts, pos = _opts(chap[s], k)
+        out.append((f"{r} mein kitni aayaat hain?", f"{u} میں کتنی آیات ہیں؟", opts, pos, urdu_num(chap[s])))
+        k += 1
+        opts, pos = _opts_range(s, k, 1, 114)
+        out.append((f"{r} Quran Pak ki kaun se number ki surah hai?", f"{u} قرآن پاک کی کون سے نمبر کی سورت ہے؟",
+                    opts, pos, urdu_num(s)))
+        k += 1
+    # which surah comes right after X (only where both names are known); wrong options are nearby surahs
+    for s in sorted(SURAH4):
+        if s + 1 not in SURAH4:
+            continue
+        wrong = [x for x in (s + 2, s - 1, s + 3, s - 2, s + 4) if x in SURAH4 and x != s + 1][:3]
+        if len(wrong) < 3:
+            continue
+        names = [SURAH4[x][0] for x in wrong]
+        pos = k % 4
+        names.insert(pos, SURAH4[s + 1][0])
+        out.append((f"{SURAH4[s][0]} ke foran baad kaun si surah aati hai?",
+                    f"{SURAH4[s][1]} کے فوراً بعد کون سی سورت آتی ہے؟", names, pos, SURAH4[s + 1][1]))
+        k += 1
+    return out
+
+
+def main_r4():
+    chap, _juz = load_quran_facts()
+    qs = questions_r4(chap)
+    for q in qs:
+        assert len(set(q[2])) == 4
+    print(f"OK: round 4, {len(qs)} questions built from quran.com")
+    return qs
