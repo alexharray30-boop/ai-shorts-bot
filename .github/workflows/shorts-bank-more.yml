@@ -1,0 +1,95 @@
+name: Urdu Qaida + Pakistan Facts - add more Shorts to the bank
+
+# Adds Shorts AFTER the ones already waiting in qaida-bank / pakfacts-bank (named b<run>-NNN so they sort
+# after them). Each Short has a fixed position after the uploaded + waiting ones, so the order stays right.
+# Start: push bank-requests/shorts.json, e.g. {"qaida": 100, "pakfacts": 40}
+
+on:
+  push:
+    branches: [main]
+    paths: ["bank-requests/shorts.json"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: new-channels-bank
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+          req = json.load(open("bank-requests/shorts.json"))
+          inc = []
+          for ch, n in req.items():
+              r = subprocess.run(["gh", "release", "view", f"{ch}-bank", "--json", "assets", "-q",
+                                  '[.assets[].name | select(endswith(".mp4"))] | length'], capture_output=True, text=True)
+              have = int(r.stdout.strip() or 0) if r.returncode == 0 else 0
+              print(f"{ch}: {have} waiting, adding {n}")
+              inc += [{"channel": ch, "first": have + k, "count": min(5, n - k)} for k in range(0, int(n), 5)]
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write("matrix=" + json.dumps({"include": inc}) + "\n")
+          PY
+
+  make:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      KIDS_ENGINE: ${{ matrix.channel == 'qaida' && 'qaida' || '' }}
+      CHANNEL: ${{ matrix.channel == 'pakfacts' && 'story' || 'kids' }}
+      STORY_ENGINE: ${{ matrix.channel == 'pakfacts' && 'pakfacts' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Install FFmpeg, fonts and Urdu text shaping
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core fonts-noto-core fonts-hosny-amiri pango1.0-tools
+      - name: Make Shorts ${{ matrix.first }} .. +${{ matrix.count }}
+        run: python tools/make_new_bank.py --first ${{ matrix.first }} --count ${{ matrix.count }} --out bank --prefix "b$(printf %05d ${{ github.run_number }})-"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: more-${{ matrix.channel }}-${{ matrix.first }}
+          path: bank/
+          retention-days: 3
+
+  store:
+    needs: make
+    if: always()
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: parts
+      - name: Save each channel's Shorts in its release
+        run: |
+          for ch in qaida pakfacts; do
+            mkdir -p "$ch"; cp parts/more-$ch-*/* "$ch"/ 2>/dev/null || true
+            [ -n "$(ls "$ch")" ] || continue
+            gh release upload "$ch-bank" "$ch"/* --clobber
+            echo "$ch: $(gh release view "$ch-bank" --json assets -q '[.assets[].name | select(endswith(".mp4"))] | length') Shorts in the bank"
+          done

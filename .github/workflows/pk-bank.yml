@@ -6,6 +6,9 @@ name: Dimagh Lagao - Make Video Bank (4K)
 # nothing already uploaded or already in the bank is used again.
 
 on:
+  push:
+    branches: [main]
+    paths: ["bank-requests/pk.json"]
   workflow_dispatch:
     inputs:
       plan:
@@ -46,7 +49,10 @@ jobs:
           ls used | wc -l
       - name: Give every job its own questions
         id: p
-        run: python tools/pk_plan.py "${{ inputs.plan }}" --per-job ${{ inputs.per_job }} --used used >> "$GITHUB_OUTPUT"
+        run: |
+          PLAN="${{ inputs.plan }}"
+          [ -n "$PLAN" ] || PLAN=$(python -c "import json; print(json.load(open('bank-requests/pk.json'))['plan'])")
+          python tools/pk_plan.py "$PLAN" --per-job ${{ inputs.per_job || 5 }} --used used >> "$GITHUB_OUTPUT"
 
   make:
     needs: plan
