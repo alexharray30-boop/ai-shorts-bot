@@ -306,7 +306,7 @@ TAG_BLOCK = re.compile(
     r"atif|aslam|nouman|ali khan|mishary|sudais|qari|tilawat|recitation|bhejo|gane|gana|kahani|kahaniyan|story|"
     r"poem|nazam|nazm\w*|english|para|mcqs?|class|sounds|phonics|written|channel|shorts|ptv|bhejen|emotional|"
     r"lyrics|kitab|writing|ashkal|activities|playgroup|tafseer|quiz|questions?|answers?|only|40|pak id|gaus|"
-    r"nasheed|kabir|batao|bataiye|movies?|supplementary|reader|telugu|tamil|talent|scholar|gks|full|short video|umrah|hajj|pashto|sindhi|punjabi|bangla)\b", re.I)
+    r"nasheed|kabir|batao|bataiye|movies?|supplementary|reader|telugu|tamil|talent|scholar|gks|full|short video|umrah|hajj|pashto|sindhi|punjabi|bangla|earning|app|kaise|banaye|banana|option|apps)\b", re.I)
 # a surah named in a tag must be one this video really has
 SURAH_WORDS = re.compile(r"\b(baqarah|baqara|yaseen|yasin|mulk|rahman|kahf|waqiah|waqia|muzammil|fatiha|ikhlas|naba|"
                          r"jumma|juma|maryam|yusuf|kausar|falaq|naas|nas|asr|fil|qadr)\b", re.I)
