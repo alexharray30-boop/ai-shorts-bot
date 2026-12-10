@@ -37,7 +37,7 @@ jobs:
       CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
       CF_ACCOUNT: ${{ vars.CF_ACCOUNT }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      MIN_HOURS_BETWEEN_UPLOADS: "7.5"  # every ~8 hours (3 a day); none on Mon/Thu long-video days
+      MIN_HOURS_BETWEEN_UPLOADS: "11.5"  # every ~12 hours (2 a day); none on Mon/Thu long-video days
       VIDEO_SECONDS: "10"
       PRIVACY_STATUS: ${{ vars.PRIVACY_STATUS || 'public' }}
     steps:

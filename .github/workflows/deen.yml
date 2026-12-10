@@ -32,7 +32,7 @@ jobs:
       YT4_CLIENT_ID: ${{ secrets.YT4_CLIENT_ID }}
       YT4_CLIENT_SECRET: ${{ secrets.YT4_CLIENT_SECRET }}
       YT4_REFRESH_TOKEN: ${{ secrets.YT4_REFRESH_TOKEN }}
-      MIN_HOURS_BETWEEN_UPLOADS: "7.5"  # every ~8 hours (3 a day); no Shorts on Tue/Fri (8-min video days)
+      MIN_HOURS_BETWEEN_UPLOADS: "11.5"  # every ~12 hours (2 a day); no Shorts on Tue/Fri (8-min video days)
       PRIVACY_STATUS: ${{ vars.DEEN_PRIVACY_STATUS || 'public' }}
     steps:
       - uses: actions/checkout@v4
