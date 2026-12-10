@@ -1,0 +1,35 @@
+name: Dimagh Lagao - remove videos from the bank
+
+# Deletes the videos listed in bank-requests/pk-delete.txt (one name per line, without extension)
+# from the release "pk-bank" (both .mp4 and .json). Used to take out videos whose questions repeat.
+
+on:
+  push:
+    branches: [main]
+    paths: ["bank-requests/pk-delete.txt"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pk-bank
+  cancel-in-progress: false
+
+jobs:
+  clean:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Delete the listed videos
+        run: |
+          n=0
+          for name in $(tr -d '\r' < bank-requests/pk-delete.txt); do
+            [ -n "$name" ] || continue
+            gh release delete-asset pk-bank "$name.mp4" -y 2>/dev/null && n=$((n+1))
+            gh release delete-asset pk-bank "$name.json" -y 2>/dev/null || true
+          done
+          echo "deleted $n videos"
+          echo "videos left: $(gh release view pk-bank --json assets -q '[.assets[].name | select(endswith(".mp4"))] | length')"
