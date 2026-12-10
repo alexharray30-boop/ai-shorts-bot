@@ -53,7 +53,7 @@ jobs:
               if ch == "deen_parts":  # repair: remake these banked Deen videos under the same name, e.g. {"002": "naam:33"}
                   inc += [{"channel": "deen", "i": 0, "name": name, "part": part} for name, part in n.items()]
                   continue
-              n = min(int(n), LIMIT.get(ch, 8))
+              n = min(int(n), LIMIT.get(ch, 20))
               if n <= 0:
                   continue
               r = subprocess.run(["gh", "release", "view", f"{ch}-long-bank", "--json", "assets",
