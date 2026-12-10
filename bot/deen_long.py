@@ -22,7 +22,11 @@ GAP = 0.55
 PARTS = [
     ("naam", 0, 33), ("dua", "quran3"), ("dua", "daily"), ("naam", 33, 66), ("dua", "quran"), ("naam", 66, 99),
     ("dua", "quran2"),
+    # Round 4: Quran surahs, Arabic from quran.com + Urdu translation of Maulana Fateh Muhammad Jalandhari
+    ("quran", "akhri10"), ("quran", "mulk"), ("quran", "s99"), ("quran", "kahf"), ("quran", "rahman"), ("quran", "s93"),
 ]
+QURAN = json.loads((pathlib.Path(__file__).with_name("deen_quran.json")).read_text(encoding="utf-8"))
+URDU_SAW = " صلی اللہ علیہ وسلم "
 DUA_GROUPS = {
     "daily": ("Roz Ki 18 Masnoon Duaen", "روز کی اٹھارہ مسنون دعائیں",
               [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 16, 20, 28, 29, 30, 31, 35, 32]),
@@ -45,6 +49,9 @@ def _check_verified(kind, ids):
             # must match the standard list (Tirmidhi) letter by letter, or be spelled exactly as in the Quran
             if not (ok.get("letters_match_list") or ok.get("found_in_quran")):
                 raise RuntimeError(f"naam {i + 1} is not verified - refusing to make the video")
+        elif kind == "quran":
+            if not QURAN.get(i, {}).get("items"):
+                raise RuntimeError(f"Quran part {i} is missing in deen_quran.json - refusing to make the video")
         else:
             if str(i) not in v["duas"]:
                 raise RuntimeError(f"dua {i} is not verified - refusing to make the video")
@@ -65,6 +72,23 @@ def _items(part):
                 translit=roman, label="MATLAB", meaning=mean_r, source="",
                 voice=[f"نام نمبر {i + 1}: {p}", f"اس کا مطلب ہے: {mean_u}", f"{p}، یعنی {mean_u}"], mean_idx=1,
                 chapter=f"{i + 1}. {roman} - {mean_r}"))
+    elif part[0] == "quran":
+        _check_verified("quran", [part[1]])
+        prev = None
+        for it in QURAN[part[1]]["items"]:
+            s, n = it["surah"], it["ayat"]
+            voice, chapter = [], None
+            if prev != (s, n - 1):  # a surah (or a new range of it) starts here
+                head_line = it["name_u"] if n == 1 else f"{it['name_u']} کی آخری دس آیات"
+                voice.append(head_line)
+                chapter = it["name_r"] if n == 1 else f"{it['name_r']} - Aakhri 10 Aayaat"
+            voice.append(it["urdu"].replace("ﷺ", URDU_SAW))
+            out.append(dict(
+                head="QURAN PAK", icon="1f4d6", sub=it["name_r"], arabic=it["arabic"], ar_size=230,
+                translit=f"Ayat {n}", label="URDU TARJUMA", meaning=it["urdu"], meaning_urdu=True,
+                source="Tarjuma: Maulana Fateh Muhammad Jalandhari", voice=voice, mean_idx=len(voice) - 1,
+                chapter=chapter))
+            prev = (s, n)
     else:
         title_r, title_u, ids = DUA_GROUPS[part[1]]
         _check_verified("dua", ids)
@@ -81,6 +105,8 @@ def _intro_outro(part, items):
     if part[0] == "naam":
         _, a, b = part
         intro = f"آئیے اللہ تعالیٰ کے خوبصورت نام سیکھتے ہیں، نام نمبر {a + 1} سے {b} تک، اردو مطلب کے ساتھ۔"
+    elif part[0] == "quran":
+        intro = f"آئیے پڑھتے اور سمجھتے ہیں: {QURAN[part[1]]['title_u']}، مولانا فتح محمد جالندھری کے اردو ترجمے کے ساتھ۔"
     else:
         intro = f"آئیے سیکھتے ہیں: {DUA_GROUPS[part[1]][1]}، اردو ترجمہ اور حوالے کے ساتھ۔"
     outro = "یہ ویڈیو اپنے گھر والوں کے ساتھ شیئر کریں اور چینل سبسکرائب کریں۔"
@@ -122,8 +148,10 @@ def make_long(M, workdir, final, history):
         clip = workdir / f"c{k:03d}.mp4"
         deen.render(cw, clip, it["head"], it["icon"], it["sub"], it["arabic"], M.S(it["ar_size"]), it["translit"],
                     it["label"], it["meaning"], it["source"], it["voice"], cta=it.get("cta", False),
-                    mean_idx=it["mean_idx"], pal=pal, tail=tail + (2.6 if it.get("cta") else 0))
-        chapters.append(f"{int(t // 60)}:{int(t % 60):02d} {it['chapter']}")
+                    mean_idx=it["mean_idx"], pal=pal, tail=tail + (2.6 if it.get("cta") else 0),
+                    meaning_urdu=it.get("meaning_urdu", False))
+        if it.get("chapter"):
+            chapters.append(f"{int(t // 60)}:{int(t % 60):02d} {it['chapter']}")
         t += M.probe_duration(clip)
         clips.append(clip)
     lst = workdir / "list.txt"
@@ -165,7 +193,7 @@ def thumbnail(M, part, items, pal, path, workdir):
     d = deen.ImageDraw.Draw(img)
     try:
         # Arabic of the first name / dua, verified text only
-        ar = deen.arabic_block(items[0]["arabic"], 560, 420, 200 if part[0] == "naam" else 90, (255, 250, 236))
+        ar = deen.arabic_block(items[0]["arabic"], 560, 420, 200 if part[0] == "naam" else 90, (255, 250, 236))  # noqa
         img.paste(ar, (w - 40 - ar.width, (h - ar.height) // 2), ar)
     except Exception as e:  # never stop the upload for the thumbnail
         M.log("thumbnail arabic skipped:", e)
@@ -173,6 +201,9 @@ def thumbnail(M, part, items, pal, path, workdir):
         _, a, b = part
         lines = [("ALLAH KE", 92, (255, 255, 255)), ("99 NAAM", 120, gold), (f"NAAM {a + 1}-{b}", 64, (255, 255, 255)),
                  ("Urdu Matlab", 54, gold)]
+    elif part[0] == "quran":
+        lines = [("QURAN PAK", 96, (255, 255, 255)), (QURAN[part[1]]["thumb"], 100, gold),
+                 ("Urdu Tarjuma", 60, (255, 255, 255)), ("Arabic + Urdu", 50, gold)]
     else:
         name = DUA_GROUPS[part[1]][0]
         lines = [("MASNOON", 96, (255, 255, 255)), ("DUAEN", 120, gold), ({"daily": "ROZ KI 18 DUAEN", "quran": "QURANI DUAEN", "quran2": "RABBANA DUAEN", "quran3": "QURAN AUR SUNNAT"}[part[1]], 60, (255, 255, 255)),
@@ -203,6 +234,16 @@ def meta(part, items, chapters, t):
         tags = ["allah ke 99 naam", "asma ul husna", "99 names of allah", "allah ke 99 naam urdu tarjuma ke sath",
                 "allah names with meaning in urdu", "asma ul husna with urdu translation", "allah ke naam",
                 "islamic video urdu", f"allah ke 99 naam part {k}"]
+    elif part[0] == "quran":
+        q = QURAN[part[1]]
+        title = f"{q['title_r']} 📖 Quran Pak Arabic + Urdu"
+        desc = (f"{q['title_r']} - har ayat Arabic mein, Urdu tarjume ke saath ({mins} minute).\n\n"
+                "Arabic matn quran.com se liya gaya hai, aur Urdu tarjuma Maulana Fateh Muhammad Jalandhari ka hai "
+                "(bilkul waisa hi, koi lafz badla nahi gaya).\n\n"
+                f"{chap}\n\nYe video apne ghar walon ko share karein aur channel subscribe karein 📖\n\n"
+                "#quran #qurantranslation #urdutarjuma #islam #urdu")
+        tags = ["quran urdu tarjuma", "quran with urdu translation", "quran urdu translation", "tarjuma quran",
+                q["title_r"].lower()[:60], "fateh muhammad jalandhari", "islamic video urdu", "quran pak"]
     else:
         name, _u, ids = DUA_GROUPS[part[1]]
         title = f"{name} 🤲 Arabic, Urdu Tarjuma aur Hawala Ke Saath"

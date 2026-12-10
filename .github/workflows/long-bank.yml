@@ -47,7 +47,7 @@ jobs:
               req = {os.environ["IN_CHANNEL"]: int(os.getenv("IN_COUNT") or 1)}
           else:
               req = json.load(open("bank-requests/long.json"))
-          LIMIT = {"pk": 1}  # one 38-question quiz at a time: parallel jobs would pick the same questions
+          LIMIT = {"pk": 2}  # 2 quizzes per run: each job gets every 2nd question (PK_ALLOW), so they never share one
           inc = []
           for ch, n in req.items():
               n = min(int(n), LIMIT.get(ch, 8))
@@ -93,7 +93,8 @@ jobs:
         run: |
           case "${{ matrix.channel }}" in
             deen)     export CHANNEL=deen; FLAG=--deen-long ;;
-            pk)       export CHANNEL=pk; FLAG=--pk-long ;;
+            pk)       export CHANNEL=pk; FLAG=--pk-long
+                      export PK_ALLOW=$(python -c "print(','.join(f'islami:{i}' for i in range(1000) if i % 2 == ${{ matrix.i }} % 2))") ;;
             qaida)    export KIDS_ENGINE=qaida; FLAG=--channel-long ;;
             pakfacts) export CHANNEL=story STORY_ENGINE=pakfacts; FLAG=--channel-long ;;
           esac

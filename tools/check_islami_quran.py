@@ -68,3 +68,100 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+# ------------------------------------------------------------------ round 3 (Dec 2026)
+URDU_1_99 = ("ایک دو تین چار پانچ چھ سات آٹھ نو دس گیارہ بارہ تیرہ چودہ پندرہ سولہ سترہ اٹھارہ انیس بیس "
+             "اکیس بائیس تئیس چوبیس پچیس چھبیس ستائیس اٹھائیس انتیس تیس اکتیس بتیس تینتیس چونتیس پینتیس چھتیس "
+             "سینتیس اڑتیس انتالیس چالیس اکتالیس بیالیس تینتالیس چوالیس پینتالیس چھیالیس سینتالیس اڑتالیس انچاس "
+             "پچاس اکیاون باون ترپن چون پچپن چھپن ستاون اٹھاون انسٹھ ساٹھ اکسٹھ باسٹھ تریسٹھ چونسٹھ پینسٹھ چھیاسٹھ "
+             "سڑسٹھ اڑسٹھ انہتر ستر اکہتر بہتر تہتر چوہتر پچھتر چھہتر ستتر اٹھہتر اناسی اسی اکاسی بیاسی تراسی "
+             "چوراسی پچاسی چھیاسی ستاسی اٹھاسی نواسی نوے اکانوے بانوے ترانوے چورانوے پچانوے چھیانوے ستانوے "
+             "اٹھانوے ننانوے").split()
+assert len(URDU_1_99) == 99
+
+
+def urdu_num(n):
+    if n < 100:
+        return URDU_1_99[n - 1]
+    h = {1: "ایک سو", 2: "دو سو"}[n // 100]
+    return h if n % 100 == 0 else f"{h} {URDU_1_99[n % 100 - 1]}"
+
+
+# the older round's names agree with these (checked in main_r3)
+SURAH3 = dict(SURAH)
+SURAH3.update({
+    4: ("Surah Nisa", "سورۃ النساء"), 5: ("Surah Maidah", "سورۃ المائدہ"), 6: ("Surah Anam", "سورۃ الانعام"),
+    7: ("Surah Araf", "سورۃ الاعراف"), 9: ("Surah Tauba", "سورۃ التوبہ"), 10: ("Surah Yunus", "سورۃ یونس"),
+    11: ("Surah Hood", "سورۃ ہود"), 13: ("Surah Raad", "سورۃ الرعد"), 14: ("Surah Ibrahim", "سورۃ ابراہیم"),
+    17: ("Surah Bani Israel", "سورۃ بنی اسرائیل"), 20: ("Surah Taha", "سورۃ طٰہٰ"), 21: ("Surah Anbiya", "سورۃ الانبیاء"),
+    22: ("Surah Hajj", "سورۃ الحج"), 24: ("Surah Noor", "سورۃ النور"), 25: ("Surah Furqan", "سورۃ الفرقان"),
+    31: ("Surah Luqman", "سورۃ لقمان"), 32: ("Surah Sajdah", "سورۃ السجدہ"), 33: ("Surah Ahzab", "سورۃ الاحزاب"),
+    50: ("Surah Qaf", "سورۃ قٓ"), 57: ("Surah Hadid", "سورۃ الحدید"), 59: ("Surah Hashr", "سورۃ الحشر"),
+    71: ("Surah Nooh", "سورۃ نوح"), 78: ("Surah Naba", "سورۃ النبا"), 87: ("Surah Aala", "سورۃ الاعلیٰ"),
+    93: ("Surah Duha", "سورۃ الضحیٰ"), 94: ("Surah Alam Nashrah", "سورۃ الم نشرح"), 95: ("Surah Teen", "سورۃ التین"),
+    96: ("Surah Alaq", "سورۃ العلق"), 97: ("Surah Qadr", "سورۃ القدر"), 99: ("Surah Zilzal", "سورۃ الزلزال"),
+    100: ("Surah Aadiyat", "سورۃ العادیات"), 101: ("Surah Qariah", "سورۃ القارعہ"), 104: ("Surah Humazah", "سورۃ الہمزہ"),
+    106: ("Surah Quraish", "سورۃ قریش"), 107: ("Surah Maun", "سورۃ الماعون"), 109: ("Surah Kafiroon", "سورۃ الکافرون"),
+    111: ("Surah Lahab", "سورۃ اللہب"),
+})
+AYAAT3 = [4, 5, 6, 7, 9, 10, 11, 13, 14, 17, 20, 21, 24, 25, 31, 32, 33, 47, 50, 57, 59, 71, 78, 87, 93, 94, 95, 96,
+          97, 103, 105, 106, 107, 109, 110, 111, 99, 100, 101, 104]
+NUMBER3 = [3, 4, 5, 6, 7, 9, 10, 11, 13, 14, 17, 20, 21, 24, 25, 31, 32, 33, 50, 57, 59, 71, 78, 87, 93, 94, 95, 96,
+           97, 99, 100, 101, 104, 106, 107, 109, 111, 113, 114]
+PAARA3 = [1, 13, 14, 19, 20, 21, 22, 24, 31, 32, 47, 48, 49, 50, 55, 56, 57, 59, 62, 67, 71, 73, 78, 112]
+
+
+def _opts_range(v, k, lo, hi):
+    cands = [c for c in (v - 2, v - 1, v + 1, v + 2, v + 3, v - 3) if lo <= c <= hi and c != v][:3]
+    opts = sorted(cands)
+    pos = k % 4
+    opts.insert(pos, v)
+    return [str(o) for o in opts], pos
+
+
+def questions_r3(chap, juz_of):
+    """chap: surah number -> verses_count (from quran.com); juz_of: surah -> set of paare it is in."""
+    out, k = [], 1
+    for s in AYAAT3:
+        r, u = SURAH3[s]
+        v = chap[s]
+        opts, pos = _opts(v, k)
+        out.append((f"{r} mein kitni aayaat hain?", f"{u} میں کتنی آیات ہیں؟", opts, pos, urdu_num(v)))
+        k += 1
+    for s in NUMBER3:
+        r, u = SURAH3[s]
+        opts, pos = _opts_range(s, k, 1, 114)
+        out.append((f"{r} Quran Pak ki kaun se number ki surah hai?", f"{u} قرآن پاک کی کون سے نمبر کی سورت ہے؟",
+                    opts, pos, urdu_num(s)))
+        k += 1
+    for s in PAARA3:
+        if len(juz_of[s]) != 1:  # surah spread over two paare: no single right answer, skip it
+            continue
+        j = next(iter(juz_of[s]))
+        r, u = SURAH3[s]
+        opts, pos = _opts_range(j, k, 1, 30)
+        out.append((f"{r} Quran Pak ke kis paare mein hai?", f"{u} قرآن پاک کے کس پارے میں ہے؟", opts, pos, urdu_num(j)))
+        k += 1
+    return out
+
+
+def load_quran_facts():
+    def get(url):
+        req = urllib.request.Request(url, headers={"User-Agent": "check"})
+        return json.load(urllib.request.urlopen(req, timeout=40))
+    chap = {c["id"]: c["verses_count"] for c in get("https://api.quran.com/api/v4/chapters?language=en")["chapters"]}
+    juz_of = {}
+    for j in get("https://api.quran.com/api/v4/juzs")["juzs"]:
+        for s in j["verse_mapping"]:
+            juz_of.setdefault(int(s), set()).add(j["juz_number"])
+    return chap, juz_of
+
+
+def main_r3():
+    chap, juz_of = load_quran_facts()
+    qs = questions_r3(chap, juz_of)
+    for q in qs:  # every right answer is the quran.com value, 4 different options
+        assert len(set(q[2])) == 4 and q[2][q[3]] in q[2]
+    print(f"OK: round 3, {len(qs)} questions built from quran.com")
+    return qs

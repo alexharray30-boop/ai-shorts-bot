@@ -153,7 +153,7 @@ class Quiet(kids.Scene):
 
 
 def render(workdir, final, head_text, icon, sub, arabic, ar_size, translit, label, meaning, source, voice_lines,
-           cta=True, mean_idx=-2, pal=None, tail=2.6):
+           cta=True, mean_idx=-2, pal=None, tail=2.6, meaning_urdu=False):
     pal = pal or random.choice(PALETTES)
     gold = pal[2]
     M.D = 30.0  # temporary; set from the voice below
@@ -172,7 +172,10 @@ def render(workdir, final, head_text, icon, sub, arabic, ar_size, translit, labe
     ar = card(arabic_block(arabic, W - M.S(160), M.S(1050), ar_size, (18, 52, 38)), W, (255, 250, 236, 255), M.S(70))
     tr = latin_block(translit, W - M.S(40), M.S(380), M.S(92), gold, weight="SemiBold")
     lab = latin_block(label, W, M.S(140), M.S(90), gold, weight="Black")
-    mean = card(latin_block(meaning, W - M.S(160), M.S(820), M.S(118), (255, 255, 255)), W, (0, 0, 0, 120), M.S(60))
+    # Urdu meaning (Quran translation) is drawn with the Arabic/Urdu shaping engine, Roman text with the Latin font
+    mean_layer = (arabic_block(meaning, W - M.S(160), M.S(820), M.S(104), (255, 255, 255)) if meaning_urdu
+                  else latin_block(meaning, W - M.S(160), M.S(820), M.S(118), (255, 255, 255)))
+    mean = card(mean_layer, W, (0, 0, 0, 120), M.S(60))
     src = latin_block(source, W, M.S(120), M.S(72), (230, 230, 230), weight="SemiBold") if source else None
     cta = kids.text_banner("Share karein  •  Subscribe karein", M.S(84), (255, 255, 255), (20, 40, 30))
 

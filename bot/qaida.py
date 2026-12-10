@@ -107,8 +107,40 @@ JANWAR2 = [  # more animals and birds (none of them is in JANWAR)
     ("مگرمچھ", "Magarmachh", "1f40a"), ("تتلی", "Titli", "1f98b"), ("شہد کی مکھی", "Shehad ki Makhi", "1f41d"),
     ("چیونٹی", "Chyunti", "1f41c"),
 ]
+# Round 4 (Dec 2026): more words for two more 8+ minute videos (singular words so "yeh ... hai" is correct)
+GINTI2 = [(11, "گیارہ", "Gyarah", "۱۱"), (12, "بارہ", "Barah", "۱۲"), (13, "تیرہ", "Terah", "۱۳"),
+          (14, "چودہ", "Chaudah", "۱۴"), (15, "پندرہ", "Pandrah", "۱۵"), (16, "سولہ", "Solah", "۱۶"),
+          (17, "سترہ", "Satrah", "۱۷"), (18, "اٹھارہ", "Atharah", "۱۸"), (19, "انیس", "Unnees", "۱۹"),
+          (20, "بیس", "Bees", "۲۰")]
+QUDRAT = [  # nature
+    ("سورج", "Sooraj", "2600"), ("چاند", "Chand", "1f319"), ("ستارہ", "Sitara", "2b50"), ("بادل", "Badal", "2601"),
+    ("بارش", "Barish", "1f327"), ("برف", "Barf", "2744"), ("درخت", "Darakht", "1f333"), ("پھول", "Phool", "1f33a"),
+    ("پہاڑ", "Pahar", "26f0"), ("سمندر", "Samundar", "1f30a"), ("آگ", "Aag", "1f525"), ("بجلی", "Bijli", "26a1"),
+]
+GHAR = [  # things at home
+    ("کرسی", "Kursi", "1fa91"), ("بستر", "Bistar", "1f6cf"), ("دروازہ", "Darwaza", "1f6aa"), ("کھڑکی", "Khirki", "1fa9f"),
+    ("گھڑی", "Ghari", "23f0"), ("چابی", "Chabi", "1f511"), ("کتاب", "Kitab", "1f4d5"), ("قلم", "Qalam", "1f58a"),
+    ("بلب", "Bulb", "1f4a1"), ("ٹی وی", "TV", "1f4fa"), ("چھتری", "Chhatri", "2602"), ("جھاڑو", "Jharu", "1f9f9"),
+]
+KHILONE = [  # toys and games
+    ("فٹ بال", "Football", "26bd"), ("کرکٹ", "Cricket", "1f3cf"), ("پتنگ", "Patang", "1fa81"), ("غبارہ", "Ghubara", "1f388"),
+    ("ٹیڈی بیئر", "Teddy Bear", "1f9f8"), ("ڈھول", "Dhol", "1f941"), ("پزل", "Puzzle", "1f9e9"), ("یو یو", "Yo-yo", "1fa80"),
+    ("اسکوٹر", "Scooter", "1f6f4"), ("باجا", "Baaja", "1f3ba"),
+]
+KHANA = [  # food and drink
+    ("روٹی", "Roti", "1fad3"), ("ڈبل روٹی", "Double Roti", "1f35e"), ("دودھ", "Doodh", "1f95b"), ("انڈا", "Anda", "1f95a"),
+    ("پانی", "Pani", "1f4a7"), ("شہد", "Shehad", "1f36f"), ("کیک", "Cake", "1f370"), ("آئس کریم", "Ice Cream", "1f366"),
+    ("بسکٹ", "Biscuit", "1f36a"), ("چائے", "Chai", "2615"), ("ٹافی", "Toffee", "1f36c"), ("مکھن", "Makhan", "1f9c8"),
+    ("پیزا", "Pizza", "1f355"),
+]
+KAPRE = [  # clothes
+    ("قمیض", "Qameez", "1f455"), ("پتلون", "Patloon", "1f456"), ("فراک", "Frock", "1f457"), ("جوتا", "Joota", "1f45f"),
+    ("ٹوپی", "Topi", "1f9e2"), ("جراب", "Jurab", "1f9e6"), ("دستانہ", "Dastana", "1f9e4"), ("مفلر", "Muffler", "1f9e3"),
+]
+SHAKAL = [("دائرہ", "Daira", "1f534"), ("چوکور", "Chaukor", "1f7e6"), ("تکون", "Tikon", "1f53a")]  # shapes
 ITEMS = {"harf": LETTERS, "ginti": GINTI, "rang": RANG, "janwar": JANWAR, "phal": PHAL, "sabzi": SABZI,
-         "jism": JISM, "sawari": SAWARI, "janwar2": JANWAR2}
+         "jism": JISM, "sawari": SAWARI, "janwar2": JANWAR2, "ginti2": GINTI2, "qudrat": QUDRAT, "ghar": GHAR,
+         "khilone": KHILONE, "khana": KHANA, "kapre": KAPRE, "shakal": SHAKAL}
 # what each Short teaches, in turn (letters most often)
 SCHEDULE = ["harf", "janwar", "harf", "phal", "harf", "ginti", "harf", "rang", "harf", "sabzi"]
 INFO = {  # banner on screen, intro lines, intro voice, title words
@@ -121,6 +153,13 @@ INFO = {  # banner on screen, intro lines, intro voice, title words
     "jism": ("JISM", ["JISM KE", "HISSE!"], "آئیے جسم کے حصوں کے نام سیکھتے ہیں!", "Jism ke Hisse"),
     "sawari": ("SAWARIYAN", ["SAWARIYON", "KE NAAM!"], "آئیے سواریوں کے نام سیکھتے ہیں!", "Sawariyon ke Naam"),
     "janwar2": ("JANWAR", ["JANWAR", "AUR PARINDE!"], "آئیے جانوروں اور پرندوں کے نام سیکھتے ہیں!", "Janwar aur Parinde"),
+    "ginti2": ("URDU GINTI", ["URDU", "GINTI!"], "آئیے گیارہ سے بیس تک گنتی سیکھتے ہیں!", "Urdu Ginti 11-20"),
+    "qudrat": ("QUDRAT", ["QUDRAT KI", "CHEEZEIN!"], "آئیے قدرت کی چیزوں کے نام سیکھتے ہیں!", "Qudrat ki Cheezein"),
+    "ghar": ("GHAR", ["GHAR KI", "CHEEZEIN!"], "آئیے گھر کی چیزوں کے نام سیکھتے ہیں!", "Ghar ki Cheezein"),
+    "khilone": ("KHILONE", ["KHILONON", "KE NAAM!"], "آئیے کھلونوں کے نام سیکھتے ہیں!", "Khilonon ke Naam"),
+    "khana": ("KHANA", ["KHANE KI", "CHEEZEIN!"], "آئیے کھانے پینے کی چیزوں کے نام سیکھتے ہیں!", "Khane ki Cheezein"),
+    "kapre": ("KAPRE", ["KAPRON", "KE NAAM!"], "آئیے کپڑوں کے نام سیکھتے ہیں!", "Kapron ke Naam"),
+    "shakal": ("SHAKLEIN", ["SHAKLON", "KE NAAM!"], "آئیے شکلوں کے نام سیکھتے ہیں!", "Shaklon ke Naam"),
 }
 OUTRO = (["SUBSCRIBE", "& SHARE!"], "امی ابو، چینل سبسکرائب کریں اور دوستوں کے ساتھ ضرور شیئر کریں!",
          "SUBSCRIBE  •  SHARE")
@@ -219,12 +258,12 @@ def harf(workdir, final, used):
             "description": "Urdu Qaida for kids 📖 Urdu haroof-e-tahaji tasveeron ke saath!", "tags": TAGS}
 
 
-def ginti(workdir, final, used):
+def ginti(workdir, final, used, table=None, kind="ginti"):
     i = _queue.pop(0)
-    n, word, roman, numeral = GINTI[i]
+    n, word, roman, numeral = (table or GINTI)[i]
     col = random.choice(COLORS)
     top = _circle(kids.big_text(str(n), M.S(620), color=col, stroke=M.S(14)), col)  # 1, 2, 3 as taught in schools
-    size = M.S(420 if n <= 3 else 330 if n <= 6 else 260)
+    size = M.S(420 if n <= 3 else 330 if n <= 6 else 260 if n <= 10 else 190)
     per_row = 3 if n <= 6 else 5
     em = kids.emoji("1f34e", size, workdir)
     rows = (n + per_row - 1) // per_row
@@ -236,7 +275,7 @@ def ginti(workdir, final, used):
         art.paste(em, (x0 + c * (size + M.S(20)), r * (size + M.S(20))), em)
     lines = [word, f"گنیں: {word}", f"{word}!"] + ([word] if _long_round() else [])
     _render(workdir, final, "URDU GINTI", top, art, word, f"{n} - {roman}", lines, n + 31)
-    return {"format": "ginti", "key": f"ginti:{i}", "line": f"{n} {word} ({roman})", "title": "",
+    return {"format": kind, "key": f"{kind}:{i}", "line": f"{n} {word} ({roman})", "title": "",
             "description": "Urdu ginti bachon ke liye 🔢", "tags": TAGS}
 
 
@@ -271,8 +310,15 @@ def _thing(kind, banner):
 
 janwar, phal, sabzi = _thing("janwar", "JANWAR"), _thing("phal", "PHAL"), _thing("sabzi", "SABZIYAN")
 jism, sawari, janwar2 = _thing("jism", "JISM"), _thing("sawari", "SAWARIYAN"), _thing("janwar2", "JANWAR")
+qudrat, ghar, khilone = _thing("qudrat", "QUDRAT"), _thing("ghar", "GHAR"), _thing("khilone", "KHILONE")
+khana, kapre, shakal = _thing("khana", "KHANA"), _thing("kapre", "KAPRE"), _thing("shakal", "SHAKLEIN")
+
+
+def ginti2(workdir, final, used):
+    return ginti(workdir, final, used, table=GINTI2, kind="ginti2")
 FN = {"harf": harf, "ginti": ginti, "rang": rang, "janwar": janwar, "phal": phal, "sabzi": sabzi,
-      "jism": jism, "sawari": sawari, "janwar2": janwar2}
+      "jism": jism, "sawari": sawari, "janwar2": janwar2, "ginti2": ginti2, "qudrat": qudrat, "ghar": ghar,
+      "khilone": khilone, "khana": khana, "kapre": kapre, "shakal": shakal}
 TAGS = ["urdu qaida", "urdu qaida for kids", "alif bay pay", "urdu haroof e tahaji", "urdu for kids",
         "learn urdu for kids", "urdu alphabet", "kids urdu learning", "nursery urdu", "urdu ginti",
         "rangon ke naam", "janwaron ke naam", "phalon ke naam urdu"]
@@ -321,7 +367,7 @@ def make_long(main_module, workdir, final, history):
     make(main_module)
     kids.ROUND_SECONDS = 14.5  # 34 x 14.5 s + intro + outro = about 8.4 minutes
     done = sum(1 for h in history if str(h.get("format", "")).startswith("qaida_long8"))
-    kind = ["harf", "mix", "gr", "js"][done % 4]
+    kind = ["harf", "mix", "gr", "js", "qg", "gk"][done % 6]
     if kind == "harf":
         _queue = list(range(len(LETTERS)))
         _set_info("harf", len(LETTERS))
@@ -339,6 +385,14 @@ def make_long(main_module, workdir, final, history):
             "js": (["janwar2", "sawari"], ["JANWAR", "SAWARIYAN"], "آئیے جانوروں، پرندوں اور سواریوں کے نام سیکھتے ہیں!",
                    "Janwar, Parinde aur Sawariyan Urdu Mein 📖 Bachon ke Liye | Kids Urdu Learning",
                    "Janwaron, parindon aur sawariyon ke naam Urdu mein, tasveeron aur saaf awaaz ke saath."),
+            "qg": (["qudrat", "ghar", "khilone"], ["QUDRAT • GHAR", "KHILONE"],
+                   "آئیے قدرت کی چیزوں، گھر کی چیزوں اور کھلونوں کے نام سیکھتے ہیں!",
+                   "Qudrat, Ghar ki Cheezein aur Khilone Urdu Mein 📖 Bachon ke Liye | Kids Urdu Learning",
+                   "Sooraj, chand, ghar ki cheezon aur khilonon ke naam Urdu mein, tasveeron aur saaf awaaz ke saath."),
+            "gk": (["ginti2", "khana", "kapre", "shakal"], ["GINTI 11-20", "KHANA • KAPRE"],
+                   "آئیے گیارہ سے بیس تک گنتی، کھانے کی چیزیں، کپڑے اور شکلیں سیکھتے ہیں!",
+                   "Urdu Ginti 11 se 20, Khana, Kapre aur Shaklein 📖 Bachon ke Liye | Kids Urdu Learning",
+                   "Urdu ginti 11 se 20, khane ki cheezon, kapron aur shaklon ke naam Urdu mein, tasveeron ke saath."),
         }
         kinds, banner, voice, title, desc_top = MIXES[kind]
         order = [(k, i) for k in kinds for i in range(len(ITEMS[k]))]
@@ -381,7 +435,8 @@ def thumbnail(path, kind):
     tmp = path.parent / "thumb_emoji"
     tmp.mkdir(exist_ok=True)
     codes = {"harf": ["1f4d6", "1f347", "1f431"], "mix": ["1f981", "1f34e", "1f955"],
-             "gr": ["1f522", "1f308", "1f442"], "js": ["1f99a", "1f697", "2708"]}[kind]
+             "gr": ["1f522", "1f308", "1f442"], "js": ["1f99a", "1f697", "2708"],
+             "qg": ["2600", "1fa91", "1fa81"], "gk": ["1f522", "1f36a", "1f455"]}[kind]
     for k, code in enumerate(codes):
         try:
             em = kids.emoji(code, 230, tmp)
@@ -401,7 +456,8 @@ def thumbnail(path, kind):
         lines = [("URDU QAIDA", 120, (255, 255, 255)), ("Alif se Yay", 80, (255, 235, 59))]
     else:
         words = {"mix": ("JANWAR", "PHAL • SABZI"), "gr": ("GINTI • RANG", "JISM KE HISSE"),
-                 "js": ("JANWAR", "SAWARIYAN")}[kind]
+                 "js": ("JANWAR", "SAWARIYAN"), "qg": ("QUDRAT • GHAR", "KHILONE"),
+                 "gk": ("GINTI 11-20", "KHANA • KAPRE")}[kind]
         lines = [(words[0], 110, (255, 255, 255)), (words[1], 90, (255, 235, 59)), ("Urdu Mein", 70, (255, 255, 255))]
     y = 80
     for text, size, col in lines:
