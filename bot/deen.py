@@ -271,7 +271,47 @@ def make_dua(workdir, final, used, idx=None):
     return {"format": "dua", "key": f"dua:{i}", "keys": [f"dua:{i}"], "title": title, "description": desc, "tags": tags}
 
 
-FORMATS = {"naam": make_name, "dua": make_dua}
+AYAT_CTA = [
+    "اگر اس آیت نے آپ کے دل کو چھوا ہو، تو یہ ویڈیو اپنے گھر والوں کو ضرور بھیجیں۔",
+    "روز قرآن پاک کی ایک نئی آیت سمجھنے کے لیے چینل سبسکرائب کریں، اور یہ ویڈیو آگے شیئر کریں۔",
+    "کیا پتا آپ کا ایک شیئر کسی پریشان دل کو اللہ کی یاد دلا دے۔ اسے آگے ضرور بھیجیں۔",
+    "نیکی کی بات آگے پہنچانا بھی نیکی ہے۔ یہ آیت اپنے پیاروں تک پہنچائیں اور چینل سبسکرائب کریں۔",
+]
+
+
+def ayat_ok(arabic, urdu):
+    """Short enough to read in one Short."""
+    return 30 <= len(urdu) <= 220 and len(arabic.split()) <= 35
+
+
+def make_ayat(workdir, final, used, idx=None):
+    """'Aaj ki Ayat': the next Quran ayat (in order) not posted yet. Arabic from quran.com and the Urdu of
+    Maulana Fateh Muhammad Jalandhari, exactly as the sources give them (bot/quran_data.py)."""
+    import quran_data
+    q = quran_data.load(M.OUT / "quran_cache.json")
+    if idx is not None:
+        s, n = (int(x) for x in str(idx).split(":"))
+    else:
+        s, n = next(k for k in sorted(q["ayat"]) if f"ayat:{k[0]}:{k[1]}" not in used and ayat_ok(*q["ayat"][k]))
+    ar, ur = q["ayat"][(s, n)]
+    name = q["names"][s]
+    voice = ["قرآن پاک کی ایک آیت کا ترجمہ:", ur.replace("ﷺ", " صلی اللہ علیہ وسلم "),
+             AYAT_CTA[(s * 7 + n) % len(AYAT_CTA)]]
+    render(workdir, final, "QURAN PAK", "1f4d6", f"Surah {name} • Ayat {n}", ar, M.S(230), f"Quran {s}:{n}",
+           "URDU TARJUMA", ur, "Tarjuma: Maulana Fateh Muhammad Jalandhari", voice, meaning_urdu=True)
+    title = f"Quran Ki Ayat 📖 Surah {name} {s}:{n} | Urdu Tarjuma #shorts"
+    desc = (f"Surah {name}, Ayat {n} ({s}:{n})\n\n{ar}\n\nUrdu tarjuma (Maulana Fateh Muhammad Jalandhari):\n{ur}\n\n"
+            "Arabic matn quran.com se, Urdu tarjuma bilkul waisa hi jaisa chhapa hai.\n\n"
+            "Roz Quran Pak ki ek nayi ayat ke liye channel subscribe karein aur ye video share karein 📖\n\n"
+            "#quran #quranayat #urdutarjuma #islam #shorts")
+    tags = ["quran ayat urdu tarjuma", "quran urdu translation", "quran ki ayat", f"surah {name.lower()}",
+            "quran pak", "islamic shorts", "urdu tarjuma", "aaj ki ayat", "quran shorts"]
+    return {"format": "ayat", "key": f"ayat:{s}:{n}", "keys": [f"ayat:{s}:{n}"], "title": title[:100],
+            "description": desc, "tags": tags}
+
+
+FORMATS = {"naam": make_name, "dua": make_dua, "ayat": make_ayat}
+NEXT_FORMAT = {"naam": "dua", "dua": "ayat", "ayat": "naam"}  # take turns
 
 
 def pick(workdir, final, history, force_format=None):
@@ -281,16 +321,22 @@ def pick(workdir, final, history, force_format=None):
         used.update(h.get("keys", []))
     item = os.getenv("DEEN_ITEM", "")  # video bank: exactly this item, e.g. "naam:12" or "dua:40"
     if item:
-        kind, idx = item.split(":")
-        meta = FORMATS[kind](workdir, final, used, idx=int(idx))
+        kind, idx = item.split(":", 1)
+        meta = FORMATS[kind](workdir, final, used, idx=idx if kind == "ayat" else int(idx))
         meta["made_for_kids"] = False
         meta["channel"] = "deen"
         return meta
     if force_format in FORMATS:
         fn = FORMATS[force_format]
     else:
-        last = history[-1].get("format") if history else "dua"
-        fn = make_dua if last == "naam" else make_name  # take turns
+        last = history[-1].get("format") if history else "ayat"
+        kind = NEXT_FORMAT.get(last, "naam")
+        # when every naam / verified dua has been posted, the endless Quran ayat take their place
+        if kind == "naam" and all(f"naam:{i}" in used for i in range(len(NAMES))):
+            kind = "ayat"
+        if kind == "dua" and all(f"dua:{i}" in used for i in OK_DUAS):
+            kind = "ayat"
+        fn = FORMATS[kind]
     meta = fn(workdir, final, used)
     meta["made_for_kids"] = False
     meta["channel"] = "deen"

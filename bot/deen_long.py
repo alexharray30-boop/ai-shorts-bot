@@ -46,7 +46,66 @@ URDU_1_99 = ("ایک دو تین چار پانچ چھ سات آٹھ نو دس گ
 def urdu_num(n):
     if n < 100:
         return URDU_1_99[n - 1]
-    return "ایک سو" if n == 100 else f"ایک سو {URDU_1_99[n - 101]}"
+    h = {1: "ایک سو", 2: "دو سو"}[n // 100]
+    return h if n % 100 == 0 else f"{h} {URDU_1_99[n % 100 - 1]}"
+
+
+# ------------------------------------------------------------------ the whole Quran, part by part (endless)
+_AUTO = None
+
+
+def auto_chunks():
+    """The rest of the Quran (every ayat not already in a hand-made part) cut in ~8-10 minute pieces, in order.
+    Arabic + Jalandhari Urdu come from bot/quran_data.py at run time, exactly as the sources serve them."""
+    global _AUTO
+    if _AUTO is None:
+        import quran_data
+        M = getattr(deen, "M", None)
+        q = quran_data.load((M.OUT / "quran_cache.json") if M is not None else None)
+        covered = {(it["surah"], it["ayat"]) for p in QURAN.values() for it in p["items"]}
+        chunks, cur, letters = [], [], 0
+        for k in sorted(q["ayat"]):
+            if k in covered:
+                if cur and letters >= 3500:
+                    chunks.append(cur)
+                    cur, letters = [], 0
+                continue
+            cur.append(k)
+            letters += len(q["ayat"][k][1])
+            if letters >= 5200 or (k[1] == q["counts"][k[0]] and letters >= 3500):
+                chunks.append(cur)
+                cur, letters = [], 0
+        if cur:
+            if chunks and letters < 3500:
+                chunks[-1] += cur
+            else:
+                chunks.append(cur)
+        _AUTO = (q, chunks)
+    return _AUTO
+
+
+def qpart(key):
+    """A Quran part: hand-made (deen_quran.json) or 'auto:N' (N-th piece of the rest of the Quran)."""
+    if not str(key).startswith("auto:"):
+        return QURAN[key]
+    q, chunks = auto_chunks()
+    k = int(str(key).split(":")[1]) % len(chunks)
+    ch = chunks[k]
+    items = [{"surah": s, "ayat": n, "name_r": f"Surah {q['names'][s]}", "name_u": f"سورۃ نمبر {urdu_num(s)}",
+              "arabic": q["ayat"][(s, n)][0], "urdu": q["ayat"][(s, n)][1], "surah_total": q["counts"][s]}
+             for s, n in ch]
+    (s1, a1), (s2, b2) = ch[0], ch[-1]
+    n1, n2 = q["names"][s1], q["names"][s2]
+    surahs = sorted({x for x, _ in ch})
+    if s1 == s2:
+        where = f"Surah {n1} Ayat {a1}-{b2}"
+    elif surahs == list(range(s1, s2 + 1)):
+        where = f"Surah {n1} {s1}:{a1} se Surah {n2} {s2}:{b2}"
+    else:  # some surahs in between are in other videos: name exactly the ones in this video
+        names = [q["names"][x] for x in surahs]
+        where = "Surah " + ", ".join(names[:-1]) + " aur " + names[-1]
+    return {"title_r": f"{where} Urdu Tarjume ke Saath (Part {k + 1})", "title_u": "قرآن پاک کی آیات",
+            "thumb": f"SURAH {n1.upper()}"[:24], "items": items}
 
 
 # heartfelt lines (no reward or promise is claimed that the sources do not give)
@@ -79,7 +138,7 @@ def _check_verified(kind, ids):
             if not (ok.get("letters_match_list") or ok.get("found_in_quran")):
                 raise RuntimeError(f"naam {i + 1} is not verified - refusing to make the video")
         elif kind == "quran":
-            if not QURAN.get(i, {}).get("items"):
+            if not qpart(i).get("items"):
                 raise RuntimeError(f"Quran part {i} is missing in deen_quran.json - refusing to make the video")
         else:
             if str(i) not in v["duas"]:
@@ -105,12 +164,12 @@ def _items(part):
     elif part[0] == "quran":
         _check_verified("quran", [part[1]])
         prev = None
-        for it in QURAN[part[1]]["items"]:
+        for it in qpart(part[1])["items"]:
             s, n = it["surah"], it["ayat"]
             voice, chapter = [], None
             if prev != (s, n - 1):  # a surah (or a new range of it) starts here
-                last = max(x["ayat"] for x in QURAN[part[1]]["items"] if x["surah"] == s)
-                total = SURAH_AYAAT.get(s)
+                last = max(x["ayat"] for x in qpart(part[1])["items"] if x["surah"] == s)
+                total = it.get("surah_total") or SURAH_AYAAT.get(s)
                 if n == 1:
                     head_line, chapter = it["name_u"], it["name_r"]
                 elif total and last == total and last - n + 1 == 10:
@@ -142,7 +201,7 @@ def _intro_outro(part, items):
         _, a, b = part
         intro = f"آئیے اللہ تعالیٰ کے خوبصورت نام سیکھتے ہیں، نام نمبر {URDU_1_99[a]} سے {URDU_1_99[b - 1]} تک، اردو مطلب کے ساتھ۔"
     elif part[0] == "quran":
-        intro = f"آئیے پڑھتے اور سمجھتے ہیں: {QURAN[part[1]]['title_u']}، مولانا فتح محمد جالندھری کے اردو ترجمے کے ساتھ۔"
+        intro = f"آئیے پڑھتے اور سمجھتے ہیں: {qpart(part[1])['title_u']}، مولانا فتح محمد جالندھری کے اردو ترجمے کے ساتھ۔"
     else:
         intro = f"آئیے سیکھتے ہیں: {DUA_GROUPS[part[1]][1]}، اردو ترجمہ اور حوالے کے ساتھ۔"
     outro = LONG_OUTROS[sum(map(ord, str(part))) % len(LONG_OUTROS)]
@@ -154,8 +213,13 @@ def _intro_outro(part, items):
 
 
 def next_part(history):
-    done = [h for h in history if h.get("format") == "deen_long"]
-    return PARTS[len(done) % len(PARTS)]
+    """The hand-made parts first, then the rest of the Quran piece by piece; then everything again."""
+    done = len([h for h in history if h.get("format") == "deen_long"])
+    if done < len(PARTS):
+        return PARTS[done]
+    n_auto = len(auto_chunks()[1])
+    k = (done - len(PARTS)) % (n_auto + len(PARTS))
+    return ("quran", f"auto:{k}") if k < n_auto else PARTS[k - n_auto]
 
 
 def make_long(M, workdir, final, history):
@@ -163,8 +227,8 @@ def make_long(M, workdir, final, history):
     import os
     forced = os.getenv("DEEN_LONG_PART", "")  # bank repair: make exactly this part, e.g. "naam:33"
     if forced:
-        kind, key = forced.split(":")
-        part = next(p for p in PARTS if p[0] == kind and str(p[1]) == key)
+        kind, key = forced.split(":", 1)
+        part = (kind, key) if key.startswith("auto:") else next(p for p in PARTS if p[0] == kind and str(p[1]) == key)
     else:
         part = next_part(history)
     items = _items(part)
@@ -245,7 +309,7 @@ def thumbnail(M, part, items, pal, path, workdir):
         lines = [("ALLAH KE", 92, (255, 255, 255)), ("99 NAAM", 120, gold), (f"NAAM {a + 1}-{b}", 64, (255, 255, 255)),
                  ("Urdu Matlab", 54, gold)]
     elif part[0] == "quran":
-        lines = [("QURAN PAK", 96, (255, 255, 255)), (QURAN[part[1]]["thumb"], 100, gold),
+        lines = [("QURAN PAK", 96, (255, 255, 255)), (qpart(part[1])["thumb"], 100, gold),
                  ("Urdu Tarjuma", 60, (255, 255, 255)), ("Arabic + Urdu", 50, gold)]
     else:
         name = DUA_GROUPS[part[1]][0]
@@ -278,7 +342,7 @@ def meta(part, items, chapters, t):
                 "allah names with meaning in urdu", "asma ul husna with urdu translation", "allah ke naam",
                 "islamic video urdu", f"allah ke 99 naam part {k}"]
     elif part[0] == "quran":
-        q = QURAN[part[1]]
+        q = qpart(part[1])
         title = f"{q['title_r']} 📖 Quran Pak Arabic + Urdu"
         desc = (f"{q['title_r']} - har ayat Arabic mein, Urdu tarjume ke saath ({mins} minute).\n\n"
                 "Arabic matn quran.com se liya gaya hai, aur Urdu tarjuma Maulana Fateh Muhammad Jalandhari ka hai "
