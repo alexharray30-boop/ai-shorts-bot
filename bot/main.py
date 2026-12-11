@@ -157,6 +157,17 @@ def hours_since_last_upload(yt, history):
     return (dt.datetime.now(dt.timezone.utc) - latest).total_seconds() / 3600
 
 
+LONG_FORMATS = ("deen_long", "islami_long8", "qaida_long8", "pkfacts_long")
+
+
+def latest_long_link():
+    """Link of this channel's most recent 8+ minute video (from the upload history), or None."""
+    for h in reversed(load_history()):
+        if str(h.get("format", "")).startswith(LONG_FORMATS) and h.get("video_id"):
+            return f"https://youtu.be/{h['video_id']}"
+    return None
+
+
 def upload(yt, path, meta):
     from googleapiclient.errors import HttpError
     from googleapiclient.http import MediaFileUpload
@@ -199,6 +210,12 @@ def upload(yt, path, meta):
         meta["title"] = seo.unique_pk_title(meta, load_history())  # never repeat a past title
         caller_meta["uploaded_title"] = meta["title"]  # saved in the history by record_upload
         log("unique title:", meta["title"])
+
+    if not meta.get("long"):  # Shorts point viewers to the channel's latest long video (watch hours)
+        link = latest_long_link()
+        if link and link not in meta.get("description", ""):
+            meta = dict(meta)
+            meta["description"] = f"Poori lambi video dekhein 👉 {link}\n\n" + meta.get("description", "")
 
     pk_channel = CHANNEL in ("pk", "story", "deen") or meta.get("channel") in ("pk", "story", "deen")
     body = {
