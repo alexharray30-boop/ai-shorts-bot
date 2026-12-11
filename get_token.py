@@ -1,17 +1,19 @@
 """
-Run this ONCE on your own computer to connect your YouTube channel.
+Channel ko YouTube se dobara connect karne ke liye (jab upload "invalid_grant" se ruk jaye).
+Poora tareeqa: AGAR-UPLOAD-RUK-JAYE.md
 
-  1. Put the OAuth file you downloaded from Google Cloud next to this script
-     and name it  client_secret.json
+  1. Google Cloud se us app ki OAuth file download karein, naam client_secret.json rakhein,
+     aur is script ke saath (isi folder mein) rakh dein
   2. pip install google-auth-oauthlib
-  3. python get_token.py
-  4. A browser opens -> choose the AlexHarray channel -> Allow
-  5. Copy the 3 values printed below into GitHub -> Settings -> Secrets -> Actions
+  3. python get_token.py YT4        <- channel ka secret wala hissa: YT, YT2, YT3 ya YT4
+  4. Browser mein SAHI Gmail chunein -> sahi channel chunein -> Allow
+  5. Jo 1 value (REFRESH_TOKEN) screen par aaye, use GitHub Secret mein paste karein
 
-Never share these values or commit client_secret.json to GitHub.
+client_secret.json aur token kabhi kisi ko na dein, aur GitHub par upload na karein.
 """
 import json
 import pathlib
+import sys
 
 from google_auth_oauthlib.flow import InstalledAppFlow
 
@@ -19,15 +21,20 @@ SCOPES = [
     "https://www.googleapis.com/auth/youtube.upload",
     "https://www.googleapis.com/auth/youtube.readonly",
 ]
+prefix = (sys.argv[1] if len(sys.argv) > 1 else "YT").upper().rstrip("_")
+if prefix not in ("YT", "YT2", "YT3", "YT4"):
+    sys.exit("Likhein: python get_token.py YT  (ya YT2, YT3, YT4)")
 
 secret = pathlib.Path(__file__).with_name("client_secret.json")
+if not secret.exists():
+    sys.exit("client_secret.json is folder mein nahi mili. Guide ka Step 2 dekhein.")
 flow = InstalledAppFlow.from_client_secrets_file(str(secret), SCOPES)
-creds = flow.run_local_server(port=0, access_type="offline", prompt="consent")
+# select_account: har baar Gmail chunne ka mauqa (ghalat account se connect na ho)
+creds = flow.run_local_server(port=0, access_type="offline", prompt="select_account consent")
 info = json.loads(secret.read_text())
 info = info.get("installed") or info.get("web")
 
-print("\n=== Add these as GitHub Actions secrets ===\n")
-print("YT_CLIENT_ID     =", info["client_id"])
-print("YT_CLIENT_SECRET =", info["client_secret"])
-print("YT_REFRESH_TOKEN =", creds.refresh_token)
-print("\nDone. Keep these private.")
+print("\n=== GitHub -> Settings -> Secrets and variables -> Actions ===\n")
+print(f"{prefix}_REFRESH_TOKEN =", creds.refresh_token)
+print(f"\n(Sirf agar app badli ho: {prefix}_CLIENT_ID = {info['client_id']}  aur  {prefix}_CLIENT_SECRET bhi update karein)")
+print("\nHo gaya. Ye value kisi ko na dein.")
