@@ -2,7 +2,8 @@ name: World Geography Quiz (English) - 1 Short a day
 
 on:
   schedule:
-    - cron: "52 * * * *"   # checks every hour; uploads once a day (23.5h gap)
+    - cron: "52 13-16 * * *"   # USA morning: 13-16 UTC = 8-11 AM New York (9-12 in summer), 6-9 PM Pakistan.
+                                  # 4 tries a day; uploads once (20h gap), later tries only if the first failed
   push:   # change bank-requests/kick-geo.txt to run it right away (counts like a scheduled run)
     branches: [main]
     paths: ["bank-requests/kick-geo.txt"]
@@ -31,7 +32,7 @@ jobs:
       YT6_CLIENT_ID: ${{ secrets.YT6_CLIENT_ID }}
       YT6_CLIENT_SECRET: ${{ secrets.YT6_CLIENT_SECRET }}
       YT6_REFRESH_TOKEN: ${{ secrets.YT6_REFRESH_TOKEN }}
-      MIN_HOURS_BETWEEN_UPLOADS: "23.5"  # one Short a day
+      MIN_HOURS_BETWEEN_UPLOADS: "20"  # one Short a day (the cron window above keeps it to one)
       PRIVACY_STATUS: ${{ vars.PRIVACY_STATUS || 'public' }}
     steps:
       - uses: actions/checkout@v4
