@@ -119,3 +119,15 @@ Sab files tayyar hain: `docs/qaida-switch/` (NAMES.md, DESCRIPTION.md, icon.png,
 - **Wapas Qaida par jana:** `state/qaida_mode.json` kholein → ✏️ → `"lafzi"` ko `"qaida"` karein → Commit.
 - **Faisla bilkul na hone dena:** 15 January se pehle `state/qaida_mode.json` bana dein jis mein likha ho: `{"mode": "qaida"}`.
 - Purane qaida bank wale workflows (bank banana) haath se chalte hain; switch ke baad unhein na chalayein.
+
+## 7. Har channel ka schedule (khud chalta hai, kuch karne ki zaroorat nahi)
+
+| Channel | Shorts | Lambi video (8+ minute) | Us din Shorts? |
+|---|---|---|---|
+| Daily Quran Verse (English) | roz 1 | Mangal + Jumma | nahi |
+| World Geography Quiz (English) | roz 1 | Budh + Hafta | nahi |
+
+- Quran ka Arabic aur English tarjuma (Pickthall) aur mulkon ka data `data/` folder mein mehfooz hai. Koi website band ho jaye tab bhi videos bante rahenge.
+- Quran: har video pichli video ke baad wali ayat se shuru hoti hai, koi ayat dobara nahi aati. Poora Quran khatam hone par (taqreeban 1.5 saal) shuru se dobara.
+- Geo Quiz: 6,684 sawal hain, taqreeban 1 saal ke liye. Koi sawal dobara nahi.
+- Kisi channel ko foran chalana ho to `bank-requests/kick-quran-en.txt` ya `bank-requests/kick-geo.txt` mein kuch bhi badal kar save (commit) kar dein.
