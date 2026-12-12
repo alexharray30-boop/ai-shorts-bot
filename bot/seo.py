@@ -377,7 +377,7 @@ EN_MUST = {"quran_en": ("quran", "verse", "ayah", "ayat", "islamic", "surah"),
 # names or shows, no other languages, no things the video doesn't have (flags, maps, songs, recitation audio)
 EN_BLOCK = re.compile(
     r"\b(song|songs|music|live|download|apk|pdf|book|mp3|lyrics|status|tiktok|prank|funny|meme|movie|episode|"
-    r"sleep|anxiety|healing|peace|calm|relax\w*|poem|poetry|planet|the quiz|success|jesus|bible|christian|hindu|wealth|money|rizq|love|marriage|death|"
+    r"sleep|anxiety|healing|peace|calm|relax\w*|poem|poetry|planet|the quiz|rush|dose|success|jesus|bible|christian|hindu|wealth|money|rizq|love|marriage|death|"
     r"recitation|recite|reciter|tilawat|qari|mishary|sudais|alafasy|nouman|zakir|mufti|menk|sheikh|"
     r"urdu|hindi|arabic|bangla|bengali|tamil|telugu|malayalam|indonesian|malay|turkish|french|spanish|german|"
     r"tafseer|tafsir|explanation|class|academy|course|full|audiobook|no ads|kids|children|toddler|"
