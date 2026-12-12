@@ -295,6 +295,8 @@ TAG_SEEDS = {
     "deen_naam": ["allah ke 99 naam", "asma ul husna", "allah ke naam", "99 names of allah"],
     "deen_dua": ["masnoon dua", "dua in urdu", "rozana ki duain", "quran ki duain"],
     "deen_quran": ["quran urdu tarjuma", "surah urdu tarjuma", "quran pak urdu translation"],
+    "lafzi": ["quran lafzi tarjuma", "quran word by word urdu", "lafzi tarjuma", "quran urdu tarjuma",
+              "lafz ba lafz tarjuma"],
     "qaida": ["urdu qaida", "alif bay pay", "urdu haroof", "bachon ki urdu", "islamic words for kids"],
     "pkfacts": ["pakistan facts", "pakistan gk", "pakistan general knowledge", "pakistan ki maloomat"],
     "pk_quiz": ["islamic quiz in urdu", "islamic sawal jawab", "islami quiz", "quran quiz urdu"],
@@ -312,7 +314,7 @@ SURAH_WORDS = re.compile(r"\b(baqarah|baqara|yaseen|yasin|mulk|rahman|kahf|waqia
                          r"jumma|juma|maryam|yusuf|kausar|falaq|naas|nas|asr|fil|qadr)\b", re.I)
 # a tag must be about the same thing as the video
 TAG_MUST = {"deen_naam": ("allah", "asma"), "deen_dua": ("dua",), "deen_quran": ("quran", "surah"),
-            "qaida": ("urdu", "alif", "haroof", "qaida"), "pkfacts": ("pakistan",),
+            "qaida": ("urdu", "alif", "haroof", "qaida"), "lafzi": ("quran", "lafz", "word by word"), "pkfacts": ("pakistan",),
             "pk_quiz": ("quiz", "sawal", "question")}
 
 
@@ -323,6 +325,8 @@ def _tag_key(meta):
         if meta.get("long") and ("surah" in title or "quran ki" in title or "surtein" in title):
             return "deen_quran"
         return "deen_naam" if (fmt == "naam" or "99 naam" in title) else "deen_dua"
+    if fmt.startswith("lafzi"):
+        return "lafzi"
     if ch == "qaida":
         return "qaida"
     if ch == "pk" and meta.get("long"):

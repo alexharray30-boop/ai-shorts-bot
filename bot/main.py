@@ -157,13 +157,14 @@ def hours_since_last_upload(yt, history):
     return (dt.datetime.now(dt.timezone.utc) - latest).total_seconds() / 3600
 
 
-LONG_FORMATS = ("deen_long", "islami_long8", "qaida_long8", "pkfacts_long")
+LONG_FORMATS = ("deen_long", "islami_long8", "qaida_long8", "pkfacts_long", "lafzi_long")
 
 
-def latest_long_link():
-    """Link of this channel's most recent 8+ minute video (from the upload history), or None."""
+def latest_long_link(only=None):
+    """Link of this channel's most recent 8+ minute video (from the upload history), or None.
+    only: just this kind (Quran Lafzi Shorts never point to an old kids video)."""
     for h in reversed(load_history()):
-        if str(h.get("format", "")).startswith(LONG_FORMATS) and h.get("video_id"):
+        if str(h.get("format", "")).startswith(only or LONG_FORMATS) and h.get("video_id"):
             return f"https://youtu.be/{h['video_id']}"
     return None
 
@@ -212,7 +213,7 @@ def upload(yt, path, meta):
         log("unique title:", meta["title"])
 
     if not meta.get("long"):  # Shorts point viewers to the channel's latest long video (watch hours)
-        link = latest_long_link()
+        link = latest_long_link("lafzi_long" if str(meta.get("format", "")).startswith("lafzi") else None)
         if link and link not in meta.get("description", ""):
             meta = dict(meta)
             meta["description"] = f"Poori lambi video dekhein 👉 {link}\n\n" + meta.get("description", "")
@@ -223,7 +224,7 @@ def upload(yt, path, meta):
             "title": meta["title"][:100],
             "description": meta["description"][:4900],
             "tags": fit_tags(meta["tags"]),
-            "categoryId": "27" if (meta.get("made_for_kids") or meta.get("format") == "pkfacts" or (pk_channel and meta.get("channel") != "story" and CHANNEL != "story")) else "24",  # Education / Entertainment
+            "categoryId": "27" if (meta.get("made_for_kids") or meta.get("format") in ("pkfacts", "lafzi", "lafzi_long") or (pk_channel and meta.get("channel") != "story" and CHANNEL != "story")) else "24",  # Education / Entertainment
             "defaultLanguage": meta.get("lang") or ("ur" if pk_channel else "en"),
             "defaultAudioLanguage": meta.get("lang") or ("ur" if pk_channel else "en"),
         },
@@ -823,15 +824,17 @@ def main():
     if args.channel_long:
         if os.getenv("KIDS_ENGINE") == "qaida":
             import qaida as engine
+        elif os.getenv("KIDS_ENGINE") == "lafzi":  # same channel after the 15 Jan 2027 switch (state/qaida_mode.json)
+            import lafzi as engine
         elif os.getenv("STORY_ENGINE") == "pakfacts":
             import pakfacts as engine
         else:
-            sys.exit("--channel-long needs KIDS_ENGINE=qaida or STORY_ENGINE=pakfacts")
+            sys.exit("--channel-long needs KIDS_ENGINE=qaida, KIDS_ENGINE=lafzi or STORY_ENGINE=pakfacts")
         stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%d-%H%M%S")
         workdir = OUT / f"chlong-{stamp}"
         workdir.mkdir(parents=True, exist_ok=True)
         final = OUT / f"long-{stamp}.mp4"
-        hist_l = history + bank_used_keys(args) + [{"format": ("qaida_long8_x" if os.getenv("KIDS_ENGINE") == "qaida" else "pkfacts_long"), "key": "", "keys": []}] * args.long_offset
+        hist_l = history + bank_used_keys(args) + [{"format": {"qaida": "qaida_long8_x", "lafzi": "lafzi_long"}.get(os.getenv("KIDS_ENGINE", ""), "pkfacts_long"), "key": "", "keys": []}] * args.long_offset
         meta = engine.make_long(sys.modules[__name__], workdir, final, hist_l)
         (workdir / "meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
         log(f"long video ready: {meta['title']} ({probe_duration(final):.0f}s)")
@@ -1011,6 +1014,8 @@ def make_kids(workdir, final, history, fmt):
         import deen as engine
     elif os.getenv("KIDS_ENGINE") == "qaida":  # AI Adventure Kids channel, now Urdu Qaida
         import qaida as engine
+    elif os.getenv("KIDS_ENGINE") == "lafzi":  # same channel, Quran Lafzi Tarjuma after the 15 Jan 2027 switch
+        import lafzi as engine
     base = SCALE
     scales = [base] + ([0.5] if base > 0.5 else [])
     try:
