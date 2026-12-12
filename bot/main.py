@@ -535,6 +535,19 @@ def tts(text, path, max_len):
             return probe_duration(path)
         except Exception as e:
             log("own voice clip failed, using the AI voice:", e)
+    dur = _tts_ai(text, path, max_len)
+    if dur:
+        try:
+            import clone_voice
+            if clone_voice.convert(sys.modules[__name__], path, VOICE):
+                dur = probe_duration(path)
+        except Exception as e:
+            log("clone voice skipped:", e)
+    return dur
+
+
+def _tts_ai(text, path, max_len):
+    global VOICE
     urdu = VOICE.startswith("ur-")
     rates = ("+0%", "+8%", "+15%") if urdu else ("+5%", "+15%", "+25%", "+35%")  # Urdu sounds wrong when rushed
     for rate in rates:
