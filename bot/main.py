@@ -829,6 +829,10 @@ def main():
             import lafzi as engine
         elif os.getenv("STORY_ENGINE") == "pakfacts":
             import pakfacts as engine
+        elif CHANNEL == "quran_en":
+            import quran_en as engine
+        elif CHANNEL == "geo":
+            import geo as engine
         else:
             sys.exit("--channel-long needs KIDS_ENGINE=qaida, KIDS_ENGINE=lafzi or STORY_ENGINE=pakfacts")
         stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%d-%H%M%S")

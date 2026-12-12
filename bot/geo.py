@@ -6,6 +6,7 @@ disputed or in transition are left out. Nothing is written by hand. 5 questions 
 """
 import json
 import math
+import pathlib
 import random
 import time
 import urllib.request
@@ -31,9 +32,23 @@ TAGS = ["geography quiz", "geography quizzes", "geography quiz hard", "geography
         "world capitals quiz", "world capitals trivia", "trivia quiz", "trivia quiz multiple choice", "trivia quiz hard",
         "general knowledge quiz", "quiz shorts"]  # US YouTube searches (Dec 2026)
 _BANK = None
+CLEAR_NAMES = {"Congo": "Republic of the Congo", "DR Congo": "Democratic Republic of the Congo"}
+CONTINENTS = ["Africa", "Asia", "Europe", "North America", "South America", "Oceania"]
+TRANSCONTINENTAL = {"RUS", "TUR", "KAZ", "AZE", "GEO", "ARM", "EGY", "TLS", "PAN"}
+
+
+def _continent(code, region, subregion):
+    if code in TRANSCONTINENTAL:
+        return None
+    if region == "Americas":
+        return "South America" if subregion == "South America" else "North America"
+    return region if region in CONTINENTS else None
 
 
 def _get():
+    snap = pathlib.Path(__file__).resolve().parents[1] / "data" / "countries_snapshot.json"
+    if snap.exists():  # copy kept in the repo, so the quiz never depends on a website
+        return json.loads(snap.read_text(encoding="utf-8"))
     for k in range(5):
         try:
             req = urllib.request.Request(DATA_URL, headers={"User-Agent": "geo-quiz"})
@@ -43,23 +58,48 @@ def _get():
     raise RuntimeError("could not load the countries dataset")
 
 
+def _bigger(area, count=6000):
+    """'Which of these countries is the largest by area?' - only when the largest is at least 1.5x the next one,
+    so the answer can never be in doubt (small border disputes don't matter). Stable keys geo:big:A|B|C|D."""
+    names = sorted(area)
+    rnd = random.Random("bigger-2026")
+    out, seen = [], set()
+    for _ in range(count * 30):
+        if len(out) >= count:
+            break
+        four = rnd.sample(names, 4)
+        by = sorted(four, key=lambda n: -area[n])
+        if area[by[0]] < 1.5 * area[by[1]]:
+            continue
+        key = "geo:big:" + "|".join(sorted(four))
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append((key, "Which of these countries is the largest by area?", four, four.index(by[0]), by[0]))
+    return out
+
+
 def bank():
     """[(key, question, [4 options], correct index, spoken answer)] - stable keys like 'geo:cap:PAK'."""
     global _BANK
     if _BANK is None:
-        rows = []
+        rows, sub_of, area = [], {}, {}
         for c in _get():
+            c["name"]["common"] = CLEAR_NAMES.get(c["name"]["common"], c["name"]["common"])
             if not c.get("unMember") or c["cca3"] in SKIP:
                 continue
             if len(c.get("capital", [])) != 1 or len(c.get("currencies", {})) != 1:
                 continue
             rows.append((c["cca3"], c["name"]["common"], c["capital"][0], list(c["currencies"].values())[0]["name"],
                          c.get("region", "")))
+            sub_of[c["cca3"]] = c.get("subregion", "")
+            if c.get("area", 0) > 0:
+                area[c["name"]["common"]] = c["area"]
         if len(rows) < 150:
             raise RuntimeError("countries dataset looks wrong - refusing")
         rows.sort()
         out = []
-        for kind in ("cap", "rev", "cur"):
+        for kind in ("cap", "rev", "cur", "con"):
             for code, name, cap, cur, region in rows:
                 rnd = random.Random(f"{kind}:{code}")
                 same = [r for r in rows if r[0] != code and r[4] == region] or [r for r in rows if r[0] != code]
@@ -67,8 +107,13 @@ def bank():
                     q, right, pool = f"What is the capital of {name}?", cap, [r[2] for r in same]
                 elif kind == "rev":
                     q, right, pool = f"{cap} is the capital of which country?", name, [r[1] for r in same]
-                else:
+                elif kind == "cur":
                     q, right, pool = f"What is the currency of {name}?", cur, [r[3] for r in same]
+                else:
+                    cont = _continent(code, region, sub_of.get(code, ""))
+                    if not cont:
+                        continue
+                    q, right, pool = f"On which continent is {name}?", cont, [c for c in CONTINENTS if c != cont]
                 wrong = sorted({p for p in pool if p.lower() != right.lower()})
                 if len(wrong) < 3:
                     continue
@@ -78,6 +123,7 @@ def bank():
                 out.append((f"geo:{kind}:{code}", q, opts, pos, right))
         rnd = random.Random(2026)
         rnd.shuffle(out)  # mix question types and countries, same order every run
+        out += _bigger(area)  # after those: thousands of "which is the largest" questions
         _BANK = out
     return _BANK
 
@@ -138,4 +184,50 @@ def geo(workdir, final, used):
 def pick(workdir, final, history, force_format=None):
     meta = kids.pick_long(workdir, final, history, geo, rounds=5)
     meta.update(made_for_kids=False, channel="geo", lang="en", category="27")
+    return meta
+
+
+# ------------------------------------------------------------------ 8+ minute quiz (2 a week)
+LONG_ROUNDS = 46  # 46 x 11 s + intro/outro = about 8.6 minutes
+
+
+def make_long(main_module, workdir, final, history):
+    from PIL import Image, ImageDraw
+    make(main_module)
+    kids.STYLE["long_info"] = {"geo": (["GEOGRAPHY", "QUIZ!"], f"World geography quiz! {LONG_ROUNDS} questions. How many can you get right?",
+                                       ["x"])}
+    vertical = workdir / "vertical.mp4"
+    meta = kids.pick_long(workdir, vertical, history, geo, rounds=LONG_ROUNDS)
+    kids.to_landscape(vertical, final)
+    # thumbnail
+    w, h = 1280, 720
+    img = Image.new("RGB", (w, h))
+    d = ImageDraw.Draw(img)
+    for y in range(h):
+        k = y / h
+        d.line([(0, y), (w, y)], fill=(int(29 * (1 - k) + 15 * k), int(78 * (1 - k) + 23 * k), int(216 * (1 - k) + 42 * k)))
+    d.rectangle([10, 10, w - 10, h - 10], outline=(56, 189, 248), width=10)
+    img = img.convert("RGBA")
+    try:
+        img.alpha_composite(kids.emoji("1f30d", 340, workdir), (w - 400, (h - 340) // 2))
+    except Exception as e:
+        M.log("thumbnail emoji skipped:", e)
+    d = ImageDraw.Draw(img)
+    y = 150
+    for text, size, col in (("GEOGRAPHY", 110, (255, 255, 255)), ("QUIZ", 140, (56, 189, 248)), (f"{LONG_ROUNDS} QUESTIONS", 70, (255, 255, 255))):
+        f, wl, sz = M.fit_text(text, 760, 200, size, "Black")
+        for word in wl:
+            d.text((60, y), word, font=f, fill=col, stroke_width=max(4, sz // 12), stroke_fill=(5, 10, 30))
+            y += int(sz * 1.1)
+        y += 10
+    img.convert("RGB").save(final.with_suffix(".jpg"), quality=92)
+    questions = "\n".join(ln for ln in meta["description"].splitlines() if ln.startswith("❓"))
+    n = sum(1 for x in history if x.get("format") == "geo_long") + 1
+    meta.update(format="geo_long", long=True, made_for_kids=False, channel="geo", lang="en", category="27",
+                title=f"World Geography Quiz 🌍 {LONG_ROUNDS} Questions - Capitals, Countries & Currencies (Part {n})"[:100],
+                description=(f"{LONG_ROUNDS} world geography trivia questions: capital cities, countries, currencies and continents. "
+                             "Pause, guess, and comment your score!\n\n" + questions[:3500] +
+                             "\n\nFacts: mledoze/countries open dataset (UN member states).\n"
+                             "Subscribe for a new quiz every day and share it with a friend!\n\n#geographyquiz #triviaquiz #quiz"),
+                tags=TAGS)
     return meta

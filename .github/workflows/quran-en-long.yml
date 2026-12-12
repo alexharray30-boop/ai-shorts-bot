@@ -1,0 +1,81 @@
+name: Daily Quran Verse - 8+ minute video (Tue + Fri)
+
+# Tuesday and Friday, 14:00 UTC (morning in the USA): one 8+ minute landscape video with a thumbnail.
+
+on:
+  schedule:
+    - cron: "0 14 * * 2,5"
+  push:   # change bank-requests/test-quran-en-long.txt = test render only (no upload)
+    branches: [main]
+    paths: ["bank-requests/test-quran-en-long.txt"]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "test = make only (download from Artifacts), upload = upload now"
+        type: choice
+        options: [test, upload]
+        default: test
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: quran-en-channel
+  cancel-in-progress: false
+
+jobs:
+  long:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      CHANNEL: quran_en
+      RENDER_SCALE: "0.5"   # 1920x1080
+      YT5_CLIENT_ID: ${{ secrets.YT5_CLIENT_ID }}
+      YT5_CLIENT_SECRET: ${{ secrets.YT5_CLIENT_SECRET }}
+      YT5_REFRESH_TOKEN: ${{ secrets.YT5_REFRESH_TOKEN }}
+      PRIVACY_STATUS: ${{ vars.PRIVACY_STATUS || 'public' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Install FFmpeg, fonts and text shaping
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core fonts-noto-core fonts-hosny-amiri pango1.0-tools
+      - name: Make (and upload) the long video
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] && [ -z "$YT5_REFRESH_TOKEN" ]; then
+            echo "channel not connected yet"; exit 0
+          fi
+          if [ "${{ inputs.mode }}" = "test" ] || [ "${{ github.event_name }}" = "push" ]; then
+            python bot/main.py --dry-run --channel-long
+          else
+            python bot/main.py --force --channel-long
+          fi
+      - name: Keep the video + thumbnail for 3 days
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quran-en-long-${{ github.run_id }}
+          path: |
+            out/long-*.mp4
+            out/long-*.jpg
+          retention-days: 3
+          if-no-files-found: ignore
+      - name: Save history
+        if: always()
+        run: |
+          git config user.name "ai-shorts-bot"
+          git config user.email "ai-shorts-bot@users.noreply.github.com"
+          git add state/ || true
+          git diff --cached --quiet || (git commit -m "bot: upload log" && (git push || (git pull --rebase && git push)))
+      - name: Alert (open an issue if this run failed, close it when fixed)
+        if: always() && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: bash tools/alert.sh ${{ job.status == 'success' && 'ok' || 'fail' }}

@@ -13,6 +13,8 @@ import time
 import urllib.request
 
 _CACHE = None
+# copy of the sources kept in the repo (made 2026-12-12 from the same sites), so videos never stop if a site is down
+SNAPSHOT = pathlib.Path(__file__).resolve().parents[1] / "data" / "quran_snapshot.json"
 
 
 def _get(url):
@@ -33,6 +35,8 @@ def load(cache_file=None):
     p = pathlib.Path(cache_file) if cache_file else None
     if p and p.exists():
         raw = json.loads(p.read_text(encoding="utf-8"))
+    elif SNAPSHOT.exists():
+        raw = json.loads(SNAPSHOT.read_text(encoding="utf-8"))
     else:
         raw = {"ar": [(v["verse_key"], v["text_imlaei"])
                       for v in _get("https://api.quran.com/api/v4/quran/verses/imlaei")["verses"]],
@@ -66,8 +70,11 @@ def load_edition(edition, cache_file=None):
     if edition in _EDITIONS:
         return _EDITIONS[edition]
     p = pathlib.Path(cache_file) if cache_file else None
+    snap = json.loads(SNAPSHOT.read_text(encoding="utf-8")) if SNAPSHOT.exists() else {}
     if p and p.exists():
         rows = json.loads(p.read_text(encoding="utf-8"))
+    elif edition in snap:
+        rows = snap[edition]
     else:
         rows = [(s["number"], a["numberInSurah"], a["text"])
                 for s in _get(f"https://api.alquran.cloud/v1/quran/{edition}")["data"]["surahs"] for a in s["ayahs"]]
@@ -75,6 +82,7 @@ def load_edition(edition, cache_file=None):
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
     base = load((p.parent / "quran_cache.json") if p else None)
+    rows = [tuple(r) for r in rows]
     out = {(s, n): t for s, n, t in rows}
     if len(rows) != 6236 or set(out) != set(base["ayat"]):
         raise RuntimeError(f"{edition} does not have the same 6236 ayat - refusing")

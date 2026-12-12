@@ -31,7 +31,7 @@ jobs:
       YT5_CLIENT_ID: ${{ secrets.YT5_CLIENT_ID }}
       YT5_CLIENT_SECRET: ${{ secrets.YT5_CLIENT_SECRET }}
       YT5_REFRESH_TOKEN: ${{ secrets.YT5_REFRESH_TOKEN }}
-      27_HOURS_BETWEEN_UPLOADS: "23.5"  # one Short a day
+      MIN_HOURS_BETWEEN_UPLOADS: "23.5"  # one Short a day
       PRIVACY_STATUS: ${{ vars.PRIVACY_STATUS || 'public' }}
     steps:
       - uses: actions/checkout@v4
@@ -45,6 +45,8 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             echo "due=true" >> "$GITHUB_OUTPUT"
+          elif [ "$(TZ=Asia/Karachi date +%u)" = "2" ] || [ "$(TZ=Asia/Karachi date +%u)" = "5" ]; then
+            echo "long-video day (Tue/Fri): no Shorts"; echo "due=false" >> "$GITHUB_OUTPUT"
           elif [ -z "$YT5_REFRESH_TOKEN" ]; then
             echo "channel not connected yet"; echo "due=false" >> "$GITHUB_OUTPUT"
           else
