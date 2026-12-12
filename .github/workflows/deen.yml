@@ -3,6 +3,9 @@ name: Khurram Shahzad - Islamic Shorts (Allah ke 99 Naam, Masnoon Duaen)
 on:
   schedule:
     - cron: "37 * * * *"   # checks every hour; uploads when 7.5h have passed (~3 a day)
+  push:   # change bank-requests/test-deen.txt = test render only (no upload)
+    branches: [main]
+    paths: ["bank-requests/test-deen.txt"]
   workflow_dispatch:
     inputs:
       mode:
@@ -47,7 +50,7 @@ jobs:
       - name: Is an upload due?
         id: check
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "${{ github.event_name }}" = "push" ]; then
             echo "due=true" >> "$GITHUB_OUTPUT"
           elif [ "$(TZ=Asia/Karachi date +%u)" = "2" ] || [ "$(TZ=Asia/Karachi date +%u)" = "5" ]; then
             echo "Tuesday/Friday: 8 minute video day, no Shorts"; echo "due=false" >> "$GITHUB_OUTPUT"
@@ -71,7 +74,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          if [ "${{ inputs.mode }}" = "test" ]; then
+          if [ "${{ inputs.mode }}" = "test" ] || [ "${{ github.event_name }}" = "push" ]; then
             bash tools/arabic_font_test.sh
             python bot/main.py --bank 1 --bank-formats naam --bank-batch 1 --bank-prefix=-naam --bank-dir out/test
             python bot/main.py --bank 1 --bank-formats dua --bank-batch 1 --bank-prefix=-dua --bank-dir out/test
@@ -93,7 +96,17 @@ jobs:
           if [ -n "$NEXT" ]; then
             echo "Uploading from bank: $NEXT"
             gh release download deen-bank -p "$NEXT" -p "${NEXT%.mp4}.json" -D dl --clobber
-            python bot/main.py --force --video "dl/$NEXT" --meta "dl/${NEXT%.mp4}.json"
+            ITEM=$(python -c "import json,sys; print(json.load(open(sys.argv[1], encoding='utf-8'))['key'])" "dl/${NEXT%.mp4}.json")
+            OWN=$(python tools/own_voice_formats.py || true)
+            # the same Short, made fresh in the owner's own voice; if that fails, the ready one from the bank
+            if [ -n "$OWN" ] && echo " $OWN " | grep -q " ${ITEM%%:*} " && \
+               DEEN_ITEM="$ITEM" python bot/main.py --force; then
+              echo "made fresh with the owner's voice: $ITEM"
+            elif python -c "import json,sys; h=json.load(open('state/deen_history.json', encoding='utf-8')); sys.exit(0 if h and h[-1].get('key') == sys.argv[1] and h[-1].get('video_id') else 1)" "$ITEM"; then
+              echo "the fresh one already went up (error came after the upload) - not uploading it twice"
+            else
+              python bot/main.py --force --video "dl/$NEXT" --meta "dl/${NEXT%.mp4}.json"
+            fi
             gh release delete-asset deen-bank "$NEXT" -y
             gh release delete-asset deen-bank "${NEXT%.mp4}.json" -y || true
           else

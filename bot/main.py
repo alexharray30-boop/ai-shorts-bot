@@ -505,8 +505,33 @@ def probe_duration(path):
     return int(m[1]) * 3600 + int(m[2]) * 60 + float(m[3]) if m else 0.0
 
 
+_CLIPS = None
+
+
+def own_voice_clip(text):
+    """The owner's own recording of exactly this line (voice/clips.json), or None."""
+    global _CLIPS
+    if _CLIPS is None:
+        f = ROOT / "voice" / "clips.json"
+        try:
+            _CLIPS = {re.sub(r"\s+", " ", t).strip(): ROOT / "voice" / name
+                      for name, t in json.loads(f.read_text(encoding="utf-8")).items() if not name.startswith("_")}
+        except Exception:
+            _CLIPS = {}
+    clip = _CLIPS.get(re.sub(r"\s+", " ", text).strip())
+    return clip if clip and clip.exists() else None
+
+
 def tts(text, path, max_len):
     global VOICE
+    clip = own_voice_clip(text)
+    if clip:  # the owner's real voice for this line
+        try:
+            run([FFMPEG, "-y", "-i", str(clip), "-ar", "24000", "-ac", "1", str(path)])
+            log("own voice:", clip.name)
+            return probe_duration(path)
+        except Exception as e:
+            log("own voice clip failed, using the AI voice:", e)
     urdu = VOICE.startswith("ur-")
     rates = ("+0%", "+8%", "+15%") if urdu else ("+5%", "+15%", "+25%", "+35%")  # Urdu sounds wrong when rushed
     for rate in rates:
