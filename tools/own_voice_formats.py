@@ -11,8 +11,8 @@ import deen  # noqa: E402
 
 norm = lambda t: re.sub(r"\s+", " ", t).strip()  # noqa: E731
 try:
-    have = {norm(t) for n, t in json.loads((ROOT / "voice" / "clips.json").read_text(encoding="utf-8")).items()
-            if not n.startswith("_") and (ROOT / "voice" / n).exists()}
+    have = {norm(t) for n, ts in json.loads((ROOT / "voice" / "clips.json").read_text(encoding="utf-8")).items()
+            if not n.startswith("_") and (ROOT / "voice" / n).exists() for t in ([ts] if isinstance(ts, str) else ts)}
 except Exception:
     have = set()
 src = (ROOT / "bot" / "deen.py").read_text(encoding="utf-8")

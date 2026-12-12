@@ -808,7 +808,8 @@ def pick_long(workdir, final, history, fn, rounds=None):
             ow = workdir / "outro"
             ow.mkdir(exist_ok=True)
             ol, ov, ob = STYLE["outro"]
-            M.D = 4.5
+            own = M.own_voice_clip(ov) if hasattr(M, "own_voice_clip") else None
+            M.D = max(4.5, M.probe_duration(own) + 1.2) if own else 4.5  # room for the owner's full sentence
             intro(ow, ow / "outro.mp4", ol, ov, banner=ob)
             outro_clip = ow / "outro.mp4"
     finally:

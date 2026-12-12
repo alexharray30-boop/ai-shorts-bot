@@ -514,8 +514,11 @@ def own_voice_clip(text):
     if _CLIPS is None:
         f = ROOT / "voice" / "clips.json"
         try:
-            _CLIPS = {re.sub(r"\s+", " ", t).strip(): ROOT / "voice" / name
-                      for name, t in json.loads(f.read_text(encoding="utf-8")).items() if not name.startswith("_")}
+            _CLIPS = {}
+            for name, ts in json.loads(f.read_text(encoding="utf-8")).items():
+                if not name.startswith("_"):
+                    for t in ([ts] if isinstance(ts, str) else ts):
+                        _CLIPS[re.sub(r"\s+", " ", t).strip()] = ROOT / "voice" / name
         except Exception:
             _CLIPS = {}
     clip = _CLIPS.get(re.sub(r"\s+", " ", text).strip())
