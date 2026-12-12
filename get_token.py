@@ -5,7 +5,7 @@ Poora tareeqa: AGAR-UPLOAD-RUK-JAYE.md
   1. Google Cloud se us app ki OAuth file download karein, naam client_secret.json rakhein,
      aur is script ke saath (isi folder mein) rakh dein
   2. pip install google-auth-oauthlib
-  3. python get_token.py YT4        <- channel ka secret wala hissa: YT, YT2, YT3 ya YT4
+  3. python get_token.py YT4        <- channel ka secret wala hissa: YT, YT2 ... YT6
   4. Browser mein SAHI Gmail chunein -> sahi channel chunein -> Allow
   5. Jo 1 value (REFRESH_TOKEN) screen par aaye, use GitHub Secret mein paste karein
 
@@ -22,8 +22,8 @@ SCOPES = [
     "https://www.googleapis.com/auth/youtube.readonly",
 ]
 prefix = (sys.argv[1] if len(sys.argv) > 1 else "YT").upper().rstrip("_")
-if prefix not in ("YT", "YT2", "YT3", "YT4"):
-    sys.exit("Likhein: python get_token.py YT  (ya YT2, YT3, YT4)")
+if prefix not in ("YT", "YT2", "YT3", "YT4", "YT5", "YT6"):
+    sys.exit("Likhein: python get_token.py YT  (ya YT2, YT3, YT4, YT5, YT6)")
 
 secret = pathlib.Path(__file__).with_name("client_secret.json")
 if not secret.exists():

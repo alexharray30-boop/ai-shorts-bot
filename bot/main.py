@@ -40,8 +40,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "out"
 FONTS = ROOT / "fonts"
 CHANNEL = os.getenv("CHANNEL", "kids")  # "kids" = AI Adventure Kids, "pk" = Pakistan quiz channel
-STATE_FILE = ROOT / "state" / {"pk": "pk_history.json", "story": "story_history.json", "deen": "deen_history.json"}.get(CHANNEL, "history.json")
-YT_KEYS = tuple({"pk": "YT2_", "story": "YT3_", "deen": "YT4_"}.get(CHANNEL, "YT_") + k for k in ("CLIENT_ID", "CLIENT_SECRET", "REFRESH_TOKEN"))
+STATE_FILE = ROOT / "state" / {"pk": "pk_history.json", "story": "story_history.json", "deen": "deen_history.json",
+                                    "quran_en": "quran_en_history.json", "geo": "geo_history.json"}.get(CHANNEL, "history.json")
+YT_KEYS = tuple({"pk": "YT2_", "story": "YT3_", "deen": "YT4_", "quran_en": "YT5_", "geo": "YT6_"}.get(CHANNEL, "YT_") + k for k in ("CLIENT_ID", "CLIENT_SECRET", "REFRESH_TOKEN"))
 MUSIC_DIR = ROOT / "music"
 
 SCALE = float(os.getenv("RENDER_SCALE", "1"))  # 1 = 4K, 0.5 = 1080p (fast tests)
@@ -224,7 +225,7 @@ def upload(yt, path, meta):
             "title": meta["title"][:100],
             "description": meta["description"][:4900],
             "tags": fit_tags(meta["tags"]),
-            "categoryId": "27" if (meta.get("made_for_kids") or meta.get("format") in ("pkfacts", "lafzi", "lafzi_long") or (pk_channel and meta.get("channel") != "story" and CHANNEL != "story")) else "24",  # Education / Entertainment
+            "categoryId": meta.get("category") or ("27" if (meta.get("made_for_kids") or meta.get("format") in ("pkfacts", "lafzi", "lafzi_long") or (pk_channel and meta.get("channel") != "story" and CHANNEL != "story")) else "24"),  # Education / Entertainment
             "defaultLanguage": meta.get("lang") or ("ur" if pk_channel else "en"),
             "defaultAudioLanguage": meta.get("lang") or ("ur" if pk_channel else "en"),
         },
@@ -941,12 +942,12 @@ def main():
 
     fmt = args.format
     if fmt is None:
-        fmt = "kids" if (CHANNEL in ("pk", "story", "deen") or os.getenv("KIDS_ENGINE") or random.random() < KIDS_SHARE) else "riddle"
+        fmt = "kids" if (CHANNEL in ("pk", "story", "deen", "quran_en", "geo") or os.getenv("KIDS_ENGINE") or random.random() < KIDS_SHARE) else "riddle"
 
     meta = None
     if fmt != "riddle":
         meta = make_kids(workdir, final, history, fmt)
-        if meta is None and (fmt != "kids" or CHANNEL in ("pk", "story", "deen") or os.getenv("KIDS_ENGINE")):  # never post a riddle on other channels
+        if meta is None and (fmt != "kids" or CHANNEL in ("pk", "story", "deen", "quran_en", "geo") or os.getenv("KIDS_ENGINE")):  # never post a riddle on other channels
             sys.exit("kids video could not be made")
     if meta is None:
         q, a, src = pick_riddle(history)
@@ -1012,6 +1013,10 @@ def make_kids(workdir, final, history, fmt):
         import pk as engine
     elif CHANNEL == "deen":
         import deen as engine
+    elif CHANNEL == "quran_en":  # Daily Quran Verse (English)
+        import quran_en as engine
+    elif CHANNEL == "geo":  # World Geography Quiz (English)
+        import geo as engine
     elif os.getenv("KIDS_ENGINE") == "qaida":  # AI Adventure Kids channel, now Urdu Qaida
         import qaida as engine
     elif os.getenv("KIDS_ENGINE") == "lafzi":  # same channel, Quran Lafzi Tarjuma after the 15 Jan 2027 switch

@@ -43,6 +43,8 @@ Jab masla theek ho jayega, ye issue agli kaamyab upload par **khud band** ho jay
 | Dimagh Lagao | `YT2_REFRESH_TOKEN` | Daily Videos Bot |
 | Pakistan ki Dilchasp Maloomat | `YT3_REFRESH_TOKEN` | Khurram Shahzad Bot |
 | Deen Ki Roshni Official | `YT4_REFRESH_TOKEN` | Khurram Shahzad Bot |
+| Daily Quran Verse (English) | `YT5_REFRESH_TOKEN` | Khurram Shahzad Bot |
+| World Geography Quiz (English) | `YT6_REFRESH_TOKEN` | Daily Videos Bot |
 
 Har channel ke liye **wahi Gmail** chunein jis se wo channel bana hai.
 
@@ -65,7 +67,7 @@ Usi folder mein Command Prompt kholein aur channel ke hisaab se likhein:
 ```
 python get_token.py YT4
 ```
-(Deen = YT4, Pakistan Facts = YT3, Dimagh = YT2, Urdu Qaida = YT)
+(Deen = YT4, Pakistan Facts = YT3, Dimagh = YT2, Urdu Qaida = YT, Quran English = YT5, Geo Quiz = YT6)
 
 1. Browser khulega. **Sahi Gmail** chunein. Agar koi aur account khula ho to "Use another account".
 2. Agar "Google hasn't verified this app" aaye: **Advanced → Go to ... (unsafe)**. Ye aap ki apni app hai.

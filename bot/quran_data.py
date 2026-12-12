@@ -55,3 +55,28 @@ def load(cache_file=None):
         raise RuntimeError("ayat counts differ from quran.com chapters - refusing")
     _CACHE = {"ayat": ayat, "names": {c: n for c, n, _k in raw["ch"]}, "counts": counts}
     return _CACHE
+
+
+_EDITIONS = {}
+
+
+def load_edition(edition, cache_file=None):
+    """{(s, n): text} of one alquran.cloud translation edition (e.g. "en.pickthall"), checked against the
+    6236 ayat of quran.com (same numbering); raises if anything does not line up."""
+    if edition in _EDITIONS:
+        return _EDITIONS[edition]
+    p = pathlib.Path(cache_file) if cache_file else None
+    if p and p.exists():
+        rows = json.loads(p.read_text(encoding="utf-8"))
+    else:
+        rows = [(s["number"], a["numberInSurah"], a["text"])
+                for s in _get(f"https://api.alquran.cloud/v1/quran/{edition}")["data"]["surahs"] for a in s["ayahs"]]
+        if p:
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
+    base = load((p.parent / "quran_cache.json") if p else None)
+    out = {(s, n): t for s, n, t in rows}
+    if len(rows) != 6236 or set(out) != set(base["ayat"]):
+        raise RuntimeError(f"{edition} does not have the same 6236 ayat - refusing")
+    _EDITIONS[edition] = out
+    return out

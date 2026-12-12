@@ -153,7 +153,7 @@ class Quiet(kids.Scene):
 
 
 def render(workdir, final, head_text, icon, sub, arabic, ar_size, translit, label, meaning, source, voice_lines,
-           cta=True, mean_idx=-2, pal=None, tail=2.6, meaning_urdu=False):
+           cta=True, mean_idx=-2, pal=None, tail=2.6, meaning_urdu=False, cta_text="Share karein  •  Subscribe karein"):
     pal = pal or random.choice(PALETTES)
     gold = pal[2]
     M.D = 30.0  # temporary; set from the voice below
@@ -177,7 +177,7 @@ def render(workdir, final, head_text, icon, sub, arabic, ar_size, translit, labe
                   else latin_block(meaning, W - M.S(160), M.S(820), M.S(118), (255, 255, 255)))
     mean = card(mean_layer, W, (0, 0, 0, 120), M.S(60))
     src = latin_block(source, W, M.S(120), M.S(72), (230, 230, 230), weight="SemiBold") if source else None
-    cta = kids.text_banner("Share karein  •  Subscribe karein", M.S(84), (255, 255, 255), (20, 40, 30))
+    cta = kids.text_banner(cta_text, M.S(84), (255, 255, 255), (20, 40, 30))
 
     # vertical layout from the real heights
     y = M.S(330)
