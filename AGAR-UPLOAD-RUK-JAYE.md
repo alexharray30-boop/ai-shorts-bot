@@ -97,3 +97,23 @@ Videos yahan rakhi hain: https://github.com/alexharray30-boop/ai-shorts-bot/rele
 
 - Bot pehle bank se video upload karta hai. Bank khaali ho jaye to **khud nayi video bana leta hai**, to upload kabhi nahi rukta.
 - Har channel par roz 2 Shorts jate hain, aur hafte mein 2 din lambi video (us din Shorts nahi).
+
+---
+
+## 6. Urdu Qaida channel: 15 January 2027 wala khud-kaar faisla
+
+Workflow **"Urdu Qaida - automatic switch"** (`.github/workflows/qaida-switch.yml`) roz chalta hai, lekin faisla **sirf ek baar** karta hai, 15 January 2027 ko (ya us ke baad pehle din):
+
+- Agar channel ke **subscribers 50 se kam** hon, **ya** aakhri 20 videos ke **average views 100 se kam** hon,
+  to channel khud **Quran Lafzi Tarjuma** par chala jata hai: har Short mein ek ayat, har Arabic lafz ka Urdu matlab (quran.com) aur poora tarjuma (Maulana Fateh Muhammad Jalandhari). Lambi videos (Mon + Thu) mein ~20 ayat. Ye videos "made for kids" nahi hoti.
+- Warna Urdu Qaida hi chalta rehta hai.
+- Faisla `state/qaida_mode.json` mein likha jata hai (`"mode": "lafzi"` ya `"qaida"`). File ban gayi to dobara faisla nahi hota.
+
+Agar channel badla to GitHub aap ko **email + issue** bhejega, jis mein 4 kaam likhe honge jo sirf aap YouTube Studio mein kar sakte hain:
+naam badalna, tasveer + banner lagana, description paste karna, aur audience "not made for kids" karna.
+Sab files tayyar hain: `docs/qaida-switch/` (NAMES.md, DESCRIPTION.md, icon.png, banner.png).
+
+- **Pehle se numbers dekhna** (kuch save nahi hota): Actions → "Urdu Qaida - automatic switch" → Run workflow → dry_run = **yes**.
+- **Wapas Qaida par jana:** `state/qaida_mode.json` kholein → ✏️ → `"lafzi"` ko `"qaida"` karein → Commit.
+- **Faisla bilkul na hone dena:** 15 January se pehle `state/qaida_mode.json` bana dein jis mein likha ho: `{"mode": "qaida"}`.
+- Purane qaida bank wale workflows (bank banana) haath se chalte hain; switch ke baad unhein na chalayein.

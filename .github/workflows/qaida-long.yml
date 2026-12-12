@@ -39,6 +39,12 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
+      - name: Channel mode (Urdu Qaida, or Quran Lafzi Tarjuma after the 15 Jan 2027 switch)
+        # state/qaida_mode.json is written once by qaida-switch.yml. No file = Urdu Qaida, nothing changes.
+        run: |
+          MODE=$(python -c "import json; print(json.load(open('state/qaida_mode.json'))['mode'])" 2>/dev/null || echo qaida)
+          echo "QAIDA_MODE=$MODE" >> "$GITHUB_ENV"
+          echo "channel mode: $MODE"
       - name: Install FFmpeg, fonts and Urdu text shaping
         run: |
           sudo apt-get update -qq
@@ -48,8 +54,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
+          if [ "$QAIDA_MODE" = "lafzi" ]; then export KIDS_ENGINE=lafzi; fi
           if [ "${{ inputs.mode }}" = "test" ]; then
             python bot/main.py --dry-run --channel-long
+          elif [ "$QAIDA_MODE" = "lafzi" ]; then
+            # after the switch: the qaida long bank is skipped, a fresh Quran Lafzi Tarjuma long video is made
+            python bot/main.py --force --channel-long
           else
             BANK=qaida-long-bank
             mkdir -p bankmeta dl

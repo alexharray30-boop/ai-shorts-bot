@@ -42,6 +42,13 @@ jobs:
 
       - run: pip install -r requirements.txt
 
+      - name: Channel mode (Urdu Qaida, or Quran Lafzi Tarjuma after the 15 Jan 2027 switch)
+        # state/qaida_mode.json is written once by qaida-switch.yml. No file = Urdu Qaida, nothing changes.
+        run: |
+          MODE=$(python -c "import json; print(json.load(open('state/qaida_mode.json'))['mode'])" 2>/dev/null || echo qaida)
+          echo "QAIDA_MODE=$MODE" >> "$GITHUB_ENV"
+          echo "channel mode: $MODE"
+
       - name: Long-video day? Then no Shorts today
         # Mon/Thu (Pakistan time) is this channel's 8+ minute video day: only the long video goes up.
         run: |
@@ -74,8 +81,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
+          if [ "$QAIDA_MODE" = "lafzi" ]; then export KIDS_ENGINE=lafzi; fi
           if [ "${{ inputs.mode }}" = "test" ]; then
             python bot/main.py --dry-run
+            exit 0
+          fi
+          if [ "$QAIDA_MODE" = "lafzi" ]; then
+            # after the switch: the qaida bank is skipped, a fresh Quran Lafzi Tarjuma Short is made every time
+            python bot/main.py --force
             exit 0
           fi
           # 1) next ready Short from the bank (made by "new-channels-bank"), skipping any already posted

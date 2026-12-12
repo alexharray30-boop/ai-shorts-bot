@@ -1,0 +1,101 @@
+name: Urdu Qaida - automatic switch to Quran Lafzi Tarjuma (decides once, on/after 15 Jan 2027)
+
+# Every day it looks if a decision is due. On/after 15 January 2027 (Pakistan time), ONCE:
+#   subscribers < 50  OR  average views of the last 20 uploads < 100   ->  Quran Lafzi Tarjuma
+#   otherwise                                                          ->  Urdu Qaida stays
+# The decision is saved in state/qaida_mode.json; shorts.yml and qaida-long.yml read it.
+# After that this workflow does nothing (the file already exists). To undo: delete state/qaida_mode.json
+# and write {"mode": "qaida"} in it instead (see AGAR-UPLOAD-RUK-JAYE.md).
+
+on:
+  schedule:
+    - cron: "40 4 * * *"   # 09:40 Pakistan time, every day
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "yes = only show the numbers and the decision, save nothing"
+        type: choice
+        options: ["no", "yes"]
+        default: "no"
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: ai-shorts-bot
+  cancel-in-progress: false
+
+jobs:
+  switch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Decision due?
+        id: due
+        run: |
+          TODAY=$(TZ=Asia/Karachi date +%Y%m%d)
+          if [ "${{ inputs.dry_run }}" = "yes" ]; then
+            echo "dry run: only the numbers"; echo "due=true" >> "$GITHUB_OUTPUT"
+          elif [ -f state/qaida_mode.json ]; then
+            echo "already decided:"; cat state/qaida_mode.json; echo "due=false" >> "$GITHUB_OUTPUT"
+          elif [ "$TODAY" -lt 20270115 ]; then
+            echo "not yet ($TODAY < 20270115)"; echo "due=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "due=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-python@v5
+        if: steps.due.outputs.due == 'true'
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+        if: steps.due.outputs.due == 'true'
+
+      - name: Read the channel and decide
+        id: switch
+        if: steps.due.outputs.due == 'true'
+        run: python tools/qaida_switch.py ${{ inputs.dry_run == 'yes' && '--dry-run' || '' }}
+
+      - name: Save the decision
+        if: steps.due.outputs.due == 'true' && inputs.dry_run != 'yes'
+        run: |
+          git config user.name "ai-shorts-bot"
+          git config user.email "ai-shorts-bot@users.noreply.github.com"
+          git add state/qaida_mode.json
+          git diff --cached --quiet || (git commit -m "bot: Qaida channel decision $(cat state/qaida_mode.json | tr -d '\n ')" && \
+            (git push || (git pull --rebase && git push)))
+
+      - name: Tell the owner (GitHub issue + email) what changed
+        if: steps.switch.outputs.switched == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          {
+            echo "@${GITHUB_REPOSITORY_OWNER}"
+            echo
+            echo "Channel ke numbers (15 January 2027 ke baad check kiye gaye):"
+            echo
+            echo '```'
+            cat state/qaida_mode.json
+            echo '```'
+            echo
+            cat docs/qaida-switch/ISSUE.md
+          } > issue.md
+          gh issue create --title "📖 Urdu Qaida for Kids channel ab Quran Lafzi Tarjuma par chala gaya" --body-file issue.md
+
+      - name: Alert (open an issue if this run failed, close it when fixed)
+        if: always() && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: bash tools/alert.sh ${{ job.status == 'success' && 'ok' || 'fail' }}

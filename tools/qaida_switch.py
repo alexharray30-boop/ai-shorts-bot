@@ -59,10 +59,10 @@ def channel_stats():
 
 def run(path, today, stats=channel_stats, dry=False):
     """Returns the new mode when it decided now, else None."""
-    if path.exists():
+    if path.exists() and not dry:
         print("already decided:", path.read_text(encoding="utf-8").strip())
         return None
-    if not due(today):
+    if not due(today) and not dry:
         print(f"{today}: not yet (decision on/after {SWITCH_DAY})")
         return None
     subs, avg = stats()
