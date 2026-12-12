@@ -6,6 +6,8 @@ name: Dimagh Lagao - 8 minute Islamic Quiz (Wed + Sun)
 on:
   schedule:
     - cron: "0 14 * * 0,3"
+    - cron: "0 17 * * 0,3"   # retry +3h (does nothing if it already uploaded)
+    - cron: "0 20 * * 0,3"   # retry +6h (does nothing if it already uploaded)
   workflow_dispatch:
     inputs:
       mode:
@@ -46,6 +48,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
+          if [ "${{ github.event_name }}" = "schedule" ] && python tools/long_done_recently.py state/pk_history.json; then
+            exit 0
+          fi
           if [ "${{ inputs.mode }}" = "test" ]; then
             python bot/main.py --dry-run --pk-long
           else

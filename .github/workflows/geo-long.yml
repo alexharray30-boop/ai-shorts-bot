@@ -5,6 +5,8 @@ name: World Geography Quiz - 8+ minute video (Wed + Sat)
 on:
   schedule:
     - cron: "30 14 * * 3,6"
+    - cron: "30 17 * * 3,6"   # retry +3h (does nothing if it already uploaded)
+    - cron: "30 20 * * 3,6"   # retry +6h (does nothing if it already uploaded)
   push:   # change bank-requests/test-geo-long.txt = test render only (no upload)
     branches: [main]
     paths: ["bank-requests/test-geo-long.txt"]
@@ -48,6 +50,9 @@ jobs:
           sudo apt-get install -y -qq ffmpeg fonts-dejavu-core fonts-noto-core fonts-hosny-amiri pango1.0-tools
       - name: Make (and upload) the long video
         run: |
+          if [ "${{ github.event_name }}" = "schedule" ] && python tools/long_done_recently.py state/geo_history.json; then
+            exit 0
+          fi
           if [ "${{ github.event_name }}" = "schedule" ] && [ -z "$YT6_REFRESH_TOKEN" ]; then
             echo "channel not connected yet"; exit 0
           fi
