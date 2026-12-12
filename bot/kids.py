@@ -788,7 +788,8 @@ def pick_long(workdir, final, history, fn, rounds=None):
     clips, badges, metas = [], [], []
     outro_clip = None
     try:
-        M.D = 3.0
+        own = M.own_voice_clip(voice.format(n=n)) if hasattr(M, "own_voice_clip") else None
+        M.D = max(3.0, M.probe_duration(own) + 0.9) if own else 3.0  # room for the owner's full sentence
         iw = workdir / "intro"
         iw.mkdir(exist_ok=True)
         intro(iw, iw / "intro.mp4", [lines[0].format(n=n), lines[1].format(n=n)], voice.format(n=n))
