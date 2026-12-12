@@ -10,7 +10,7 @@ on:
       mode:
         description: "test = make only (download from Artifacts), upload = upload now"
         type: choice
-        options: [test, upload]
+        options: [test, upload, test-lafzi]   # test-lafzi = make a Quran Lafzi Tarjuma video only (no upload)
         default: test
 
 permissions:
@@ -55,6 +55,10 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           if [ "$QAIDA_MODE" = "lafzi" ]; then export KIDS_ENGINE=lafzi; fi
+          if [ "${{ inputs.mode }}" = "test-lafzi" ]; then
+            KIDS_ENGINE=lafzi python bot/main.py --dry-run --channel-long
+            exit 0
+          fi
           if [ "${{ inputs.mode }}" = "test" ]; then
             python bot/main.py --dry-run --channel-long
           elif [ "$QAIDA_MODE" = "lafzi" ]; then
