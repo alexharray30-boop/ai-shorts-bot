@@ -158,7 +158,7 @@ def live_keywords_pk(fmt, limit=30):
     for seed in seeds:
         for pos, s in enumerate(suggestions(seed, "PK")):
             s = re.sub(r"\s+", " ", s.lower()).strip()
-            if len(s) < 4 or len(s) > 45 or BLOCK.search(s) or BLOCK_PK.search(s):
+            if len(s) < 4 or len(s) > 45 or BLOCK.search(s) or BLOCK_PK.search(s) or KIDS_WORDS.search(s):
                 continue
             score[s] = score.get(s, 0) + (10 - pos)
         time.sleep(0.15)
