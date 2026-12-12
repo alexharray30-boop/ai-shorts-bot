@@ -1,0 +1,41 @@
+name: World Geography Quiz - test render (no upload)
+
+# Change bank-requests/test-geo.txt (or run by hand) to make one Short at full 4K without uploading it.
+# The video is kept 3 days under Actions -> this run -> Artifacts.
+
+on:
+  push:
+    branches: [main]
+    paths: ["bank-requests/test-geo.txt"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      CHANNEL: geo
+      SEO: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Install FFmpeg and fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core fonts-noto-core
+      - name: Make one Short (dry run)
+        run: time python bot/main.py --dry-run
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: geo-test-${{ github.run_id }}
+          path: out/*.mp4
+          retention-days: 3
+          if-no-files-found: ignore

@@ -7,6 +7,8 @@ disputed or in transition are left out. Nothing is written by hand. 5 questions 
 import json
 import math
 import pathlib
+
+import geomap
 import random
 import time
 import urllib.request
@@ -32,6 +34,8 @@ TAGS = ["geography quiz", "geography quizzes", "geography quiz hard", "geography
         "world capitals quiz", "world capitals trivia", "trivia quiz", "trivia quiz multiple choice", "trivia quiz hard",
         "general knowledge quiz", "quiz shorts"]  # US YouTube searches (Dec 2026)
 _BANK = None
+INFO = {}       # cca3 -> (name, lon, lat, area km2, region, subregion)  (map pin: Natural Earth label point)
+NAME2CODE = {}
 CLEAR_NAMES = {"Congo": "Republic of the Congo", "DR Congo": "Democratic Republic of the Congo"}
 CONTINENTS = ["Africa", "Asia", "Europe", "North America", "South America", "Oceania"]
 TRANSCONTINENTAL = {"RUS", "TUR", "KAZ", "AZE", "GEO", "ARM", "EGY", "TLS", "PAN"}
@@ -95,6 +99,10 @@ def bank():
             sub_of[c["cca3"]] = c.get("subregion", "")
             if c.get("area", 0) > 0:
                 area[c["name"]["common"]] = c["area"]
+            if c.get("label"):
+                INFO[c["cca3"]] = (c["name"]["common"], c["label"][1], c["label"][0], c.get("area") or 1000.0,
+                                   c.get("region", ""), c.get("subregion", ""))
+                NAME2CODE[c["name"]["common"]] = c["cca3"]
         if len(rows) < 150:
             raise RuntimeError("countries dataset looks wrong - refusing")
         rows.sort()
@@ -139,13 +147,39 @@ def make(main_module):
     return pick
 
 
+def _cameras(key, ans, opts):
+    """(camera before the answer, camera after it, country to pin, pin before the answer?)"""
+    kind = key.split(":")[1]
+    if kind == "big":
+        code = NAME2CODE[ans]
+        pts = [INFO[NAME2CODE[o]] for o in opts]
+        lon0 = math.degrees(math.atan2(sum(math.sin(math.radians(p[1])) for p in pts),
+                                       sum(math.cos(math.radians(p[1])) for p in pts)))
+        lat0 = sum(p[2] for p in pts) / 4
+        before = (lon0, max(-50.0, min(60.0, lat0)), 1500.0)
+        early_pin = False
+    else:
+        code = key.split(":")[2]
+        name, lon, lat, area, region, sub = INFO[code]
+        if kind in ("cap", "cur"):  # the country is in the question: fly to it straight away
+            before, early_pin = (lon, lat, geomap.zoom_for(area) * 1.9), True
+        else:  # "rev" / "con": the map must not give the answer away - start over the whole region / world
+            same = [v for v in INFO.values() if v[4] == region] if kind == "rev" else list(INFO.values())
+            lon0 = math.degrees(math.atan2(sum(math.sin(math.radians(v[1])) for v in same),
+                                           sum(math.cos(math.radians(v[1])) for v in same)))
+            lat0 = sum(v[2] for v in same) / len(same)
+            before, early_pin = (lon0, max(-45.0, min(55.0, lat0)), 1500.0), False
+    name, lon, lat, area = INFO[code][:4]
+    return before, (lon, lat, geomap.zoom_for(area)), code, early_pin
+
+
 def geo(workdir, final, used):
     key, q, opts, correct, ans = next((b for b in bank() if b[0] not in used), random.choice(bank()))
     pal = kids.FORCE_PAL or random.choice(pk.PALETTES)
     acc = pk._acc(pal)
     sc = kids.Scene(workdir, pal)
     head = pk.header("GEO QUIZ", "1f30d", workdir)
-    card = pk.text_card(q, M.S(1900), M.S(900), M.S(150))
+    card = pk.text_card(q, M.S(1900), M.S(560), M.S(130))
     letters = "ABCD"
     pills = [(pk.option_pill(letters[k], o, "normal", acc), pk.option_pill(letters[k], o, "right" if k == correct else "dim", acc))
              for k, o in enumerate(opts)]
@@ -158,21 +192,41 @@ def geo(workdir, final, used):
         sc.fx_at("tick", cd + k)
     sc.fx_at("ding", reveal, 0.9)
     sc.say(f"The answer is {ans}.", reveal + 0.15, "a", max_len=M.D - reveal - 0.4)
-    ys = [M.S(2050) + k * M.S(300) for k in range(4)]
+    ys = [M.S(2250) + k * M.S(265) for k in range(4)]
     conf = kids.Confetti(M.W / 2, ys[correct], reveal, n=90, seed=len(used))
+    before, after, code, early_pin = _cameras(key, ans, opts)
+    fy = 0.43  # where the camera centre sits (between the question and the answers)
+    label = pk.text_card(INFO[code][0], M.S(1150), M.S(330), M.S(120), fill=(255, 255, 255))
+
+    def cam_at(t):
+        if early_pin:  # slow zoom in on the country while the question runs
+            k = min(1.0, t / max(reveal, 1.0))
+            return geomap.mix(before, after, 1 - (1 - k) ** 2)
+        if t < reveal:  # gentle drift over the region
+            return (before[0] + 6 * math.sin(t * 0.35), before[1], before[2] * (1 - 0.04 * t / max(reveal, 1)))
+        k = min(1.0, (t - reveal) / 1.3)  # fly to the answer
+        return geomap.mix((before[0] + 6 * math.sin(reveal * 0.35), before[1], before[2] * 0.96), after,
+                          k * k * (3 - 2 * k))
 
     def draw(t):
-        f, d = sc.base_frame(t)
-        sc.paste(f, head, M.W / 2, M.S(-200) + M.S(560) * M.ease_out_back(t / 0.5))
-        sc.paste(f, card, M.W / 2, M.S(1250), M.ease_out_back((t - 0.3) / 0.45))
-        for k, (normal, after) in enumerate(pills):
-            layer = after if t >= reveal else normal
+        f, rect = geomap.frame(cam_at(t), M.W, M.H, fy)
+        if early_pin or t >= reveal + 1.0:
+            x, y = geomap.screen_pos(INFO[code][1], INFO[code][2], rect, M.W, M.H)
+            geomap.pin(f, x, y, t, M.SCALE)
+            if early_pin or t >= reveal + 1.1:
+                a = min(1.0, (t - (0.6 if early_pin else reveal + 1.1)) / 0.3)
+                ly = y - M.S(230) if y > M.S(1400) else y + M.S(230)
+                sc.paste(f, label, min(max(x, M.S(600)), M.W - M.S(600)), ly, alpha=max(0.0, a))
+        d = ImageDraw.Draw(f)
+        sc.paste(f, head, M.W / 2, M.S(-200) + M.S(530) * M.ease_out_back(t / 0.5))
+        sc.paste(f, card, M.W / 2, M.S(830), M.ease_out_back((t - 0.3) / 0.45))
+        for k, (normal, after_) in enumerate(pills):
+            layer = after_ if t >= reveal else normal
             s = M.ease_out_back((t - (0.7 + k * 0.12)) / 0.35)
             if t >= reveal and k == correct:
                 s *= 1.04 + 0.03 * math.sin(t * 8)
             sc.paste(f, layer, M.W / 2, ys[k], s)
-        d = ImageDraw.Draw(f)
-        kids.countdown(f, d, t, cd, M.W / 2, M.S(3330), acc)
+        kids.countdown(f, d, t, cd, M.W / 2, M.S(3480), acc)
         conf.draw(d, t)
         return f
 
