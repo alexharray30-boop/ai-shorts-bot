@@ -309,6 +309,7 @@ TAG_BLOCK = re.compile(
     r"poem|nazam|nazm\w*|english|para|mcqs?|class|sounds|phonics|written|channel|shorts|ptv|bhejen|emotional|"
     r"lyrics|kitab|writing|ashkal|activities|playgroup|tafseer|quiz|questions?|answers?|only|40|pak id|gaus|"
     r"nasheed|kabir|batao|bataiye|movies?|supplementary|reader|telugu|tamil|talent|scholar|gks|full|short video|umrah|hajj|pashto|sindhi|punjabi|bangla|earning|app|kaise|banaye|banana|option|apps)\b", re.I)
+KIDS_WORDS = re.compile(r"\b(kids?|bach\w*|bacch\w*|children|nursery|toddlers?)\b", re.I)
 # a surah named in a tag must be one this video really has
 SURAH_WORDS = re.compile(r"\b(baqarah|baqara|yaseen|yasin|mulk|rahman|kahf|waqiah|waqia|muzammil|fatiha|ikhlas|naba|"
                          r"jumma|juma|maryam|yusuf|kausar|falaq|naas|nas|asr|fil|qadr)\b", re.I)
@@ -322,7 +323,7 @@ def _tag_key(meta):
     ch, fmt = meta.get("channel", ""), str(meta.get("format", ""))
     if ch == "deen":
         title = meta.get("title", "").lower()
-        if meta.get("long") and ("surah" in title or "quran ki" in title or "surtein" in title):
+        if fmt == "ayat" or (meta.get("long") and ("surah" in title or "quran ki" in title or "surtein" in title)):
             return "deen_quran"
         return "deen_naam" if (fmt == "naam" or "99 naam" in title) else "deen_dua"
     if fmt.startswith("lafzi"):
@@ -347,7 +348,8 @@ def add_live_tags(meta, log=print):
         for pos, s in enumerate(suggestions(seed, "PK")):
             s = re.sub(r"\s+", " ", s.lower()).strip()
             if len(s) < 4 or len(s) > 45 or TAG_BLOCK.search(s) or not any(w in s for w in TAG_MUST[key]) \
-                    or any(w.lower() not in title for w in SURAH_WORDS.findall(s)):
+                    or any(w.lower() not in title for w in SURAH_WORDS.findall(s)) \
+                    or (key != "qaida" and KIDS_WORDS.search(s)):  # only the kids channel gets "for kids" tags
                 continue
             score[s] = score.get(s, 0) + (10 - pos)
         time.sleep(0.15)
