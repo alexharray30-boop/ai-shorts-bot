@@ -206,6 +206,13 @@ def upload(yt, path, meta):
         except Exception as e:
             log("live tags skipped:", e)
 
+    if os.getenv("SEO", "1") == "1" and meta.get("channel") in ("quran_en", "geo"):
+        import seo
+        try:
+            meta = seo.add_live_tags_en(meta, log)  # what the USA and UK search on YouTube right now
+        except Exception as e:
+            log("live tags skipped:", e)
+
     if (CHANNEL == "pk" or meta.get("channel") == "pk") and not meta.get("long"):
         import seo
         meta = dict(meta)

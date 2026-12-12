@@ -362,3 +362,58 @@ def add_live_tags(meta, log=print):
     m["tags"] = tags
     log("live tags:", ", ".join(live[:8]))
     return m
+
+
+# ------------------------------------------------------------------ English channels: live US + UK keywords
+EN_SEEDS = {
+    "quran_en": ["quran verses", "quran verses in english", "quran english translation", "daily quran",
+                 "islamic reminder", "quran verse"],
+    "geo": ["geography quiz", "capital cities quiz", "world capitals quiz", "countries quiz", "trivia quiz",
+            "general knowledge quiz"],
+}
+EN_MUST = {"quran_en": ("quran", "verse", "ayah", "ayat", "islamic", "surah"),
+           "geo": ("geography", "capital", "countr", "trivia", "quiz", "world")}
+# only phrases that describe THIS video: no promises it doesn't keep (sleep, healing...), no other people's
+# names or shows, no other languages, no things the video doesn't have (flags, maps, songs, recitation audio)
+EN_BLOCK = re.compile(
+    r"\b(song|songs|music|live|download|apk|pdf|book|mp3|lyrics|status|tiktok|prank|funny|meme|movie|episode|"
+    r"sleep|anxiety|healing|peace|calm|relax\w*|poem|poetry|planet|the quiz|success|jesus|bible|christian|hindu|wealth|money|rizq|love|marriage|death|"
+    r"recitation|recite|reciter|tilawat|qari|mishary|sudais|alafasy|nouman|zakir|mufti|menk|sheikh|"
+    r"urdu|hindi|arabic|bangla|bengali|tamil|telugu|malayalam|indonesian|malay|turkish|french|spanish|german|"
+    r"tafseer|tafsir|explanation|class|academy|course|full|audiobook|no ads|kids|children|toddler|"
+    r"flag|flags|map|maps|emoji|logo|song|singer|beta squad|sidemen|junytony|asmr|fail|fails|"
+    r"india|indian|usa|states|europe|european|africa|african|asia|asian|america|american|uk|"
+    r"mcq|mcqs|gk|upsc|ssc|exam|\d{4}|part \d+)\b", re.I)
+
+
+def add_live_tags_en(meta, log=print):
+    """Tags from what people in the USA and UK are typing into YouTube search right now (YouTube's own
+    suggestions), filtered so every tag really describes this video. Our own tags stay first."""
+    key = meta.get("channel")
+    if key not in EN_SEEDS:
+        return meta
+    text = (meta.get("title", "") + " " + meta.get("description", "")[:400]).lower()
+    score = {}
+    for seed in EN_SEEDS[key]:
+        for region in REGIONS:
+            for pos, s in enumerate(suggestions(seed, region)):
+                s = re.sub(r"\s+", " ", s.lower()).strip()
+                if len(s) < 5 or len(s) > 40 or EN_BLOCK.search(s) or not any(w in s for w in EN_MUST[key]):
+                    continue
+                # a surah named in a tag must be the one in this video
+                if "surah" in s and s.split("surah", 1)[1].strip() and s.split("surah", 1)[1].strip().split()[0] not in text:
+                    continue
+                score[s] = score.get(s, 0) + (10 - pos) + (3 if region == "US" else 2)
+            time.sleep(0.15)
+    live = [k for k, _ in sorted(score.items(), key=lambda kv: -kv[1])][:15]
+    if not live:
+        return meta
+    m = dict(meta)
+    tags, size = [], 0
+    for t in list(meta.get("tags", [])) + live:
+        if t.lower() not in (x.lower() for x in tags) and size + len(t) + 3 <= 480:  # YouTube allows 500 characters
+            tags.append(t)
+            size += len(t) + 3
+    m["tags"] = tags
+    log("live US/UK tags:", ", ".join(live[:8]))
+    return m
