@@ -3,6 +3,9 @@ name: Daily Quran Verse (English) - 1 Short a day
 on:
   schedule:
     - cron: "27 * * * *"   # checks every hour; uploads once a day (23.5h gap)
+  push:   # change bank-requests/kick-quran-en.txt to run it right away (counts like a scheduled run)
+    branches: [main]
+    paths: ["bank-requests/kick-quran-en.txt"]
   workflow_dispatch:
     inputs:
       mode:

@@ -3,6 +3,9 @@ name: World Geography Quiz (English) - 1 Short a day
 on:
   schedule:
     - cron: "52 * * * *"   # checks every hour; uploads once a day (23.5h gap)
+  push:   # change bank-requests/kick-geo.txt to run it right away (counts like a scheduled run)
+    branches: [main]
+    paths: ["bank-requests/kick-geo.txt"]
   workflow_dispatch:
     inputs:
       mode:
