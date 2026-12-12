@@ -8,6 +8,9 @@ on:
     - cron: "0 14 * * 0,3"
     - cron: "0 17 * * 0,3"   # retry +3h (does nothing if it already uploaded)
     - cron: "0 20 * * 0,3"   # retry +6h (does nothing if it already uploaded)
+  push:   # change bank-requests/test-pk-long.txt = test render only (no upload)
+    branches: [main]
+    paths: ["bank-requests/test-pk-long.txt"]
   workflow_dispatch:
     inputs:
       mode:
@@ -51,7 +54,7 @@ jobs:
           if [ "${{ github.event_name }}" = "schedule" ] && python tools/long_done_recently.py state/pk_history.json; then
             exit 0
           fi
-          if [ "${{ inputs.mode }}" = "test" ]; then
+          if [ "${{ inputs.mode }}" = "test" ] || [ "${{ github.event_name }}" = "push" ]; then
             python bot/main.py --dry-run --pk-long
           else
             BANK=pk-long-bank
