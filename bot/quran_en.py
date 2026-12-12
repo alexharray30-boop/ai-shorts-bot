@@ -47,9 +47,11 @@ def pick(workdir, final, history, force_format=None):
     title = f"Daily Quran Verse 📖 Surah {name} {s}:{n} | English Translation #shorts"
     desc = (f"Surah {name}, verse {n} ({s}:{n})\n\n{ar}\n\n\"{text}\"\n(Translation: Marmaduke Pickthall)\n\n"
             "Arabic text from quran.com. One verse of the Holy Quran every day - subscribe and share with your family.\n\n"
-            "#quran #quranverse #islam #muslim #shorts")
-    tags = ["quran", "quran verse", "daily quran verse", "quran english translation", f"surah {name.lower()}",
-            "islamic shorts", "quran recitation english", "holy quran", "muslim", "islam"]
+            "#quran #quranverses #islamicreminder #islam #shorts")
+    # what people in the US search on YouTube (YouTube suggestions, Dec 2026)
+    tags = ["quran verses", "quran verses in english", "daily quran verse", "quran english translation",
+            f"surah {name.lower()}", "daily quran reflection", "islamic reminder", "islamic reminder short",
+            "quran verse of the day", "holy quran", "quran shorts", "islam", "muslim"]
     return {"format": "verse", "key": f"verse:{s}:{n}", "keys": [f"verse:{s}:{n}"], "title": title[:100],
             "description": desc, "tags": tags, "made_for_kids": False, "channel": "quran_en", "lang": "en",
             "category": "27"}

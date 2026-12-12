@@ -27,8 +27,9 @@ OUTRO = (["SUBSCRIBE", "& SHARE!"], "How many did you get right? Tell us in the 
          "and subscribe for a new quiz every day!", "SUBSCRIBE  •  SHARE")
 FOOTER = ("\n\nA new world geography quiz every day! Comment your score, share with a friend and subscribe 🔔\n"
           "Facts: mledoze/countries open dataset (UN member states).\n\n#geography #quiz #trivia #capitals #shorts")
-TAGS = ["geography quiz", "world capitals quiz", "capital cities quiz", "geography trivia", "general knowledge quiz",
-        "currency quiz", "world quiz", "trivia shorts", "quiz", "shorts"]
+TAGS = ["geography quiz", "geography quizzes", "geography quiz hard", "geography quiz countries", "capital cities quiz",
+        "world capitals quiz", "world capitals trivia", "trivia quiz", "trivia quiz multiple choice", "trivia quiz hard",
+        "general knowledge quiz", "quiz shorts"]  # US YouTube searches (Dec 2026)
 _BANK = None
 
 
