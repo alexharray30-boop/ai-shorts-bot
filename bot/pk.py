@@ -49,6 +49,8 @@ LONG_INFO = {
              ["Kya Aap Jante Hain? 🤯 Amazing Facts in Urdu", "{n} Hairat Angez Facts 😱 Urdu Mein",
               "Amazing Facts in Urdu 🤯 Dimagh Hila Dene Wale"]),
 }
+OUTRO = (["SUBSCRIBE", "& SHARE!"], "آپ نے کتنے جواب صحیح دیے؟ کمنٹ میں ضرور بتائیں! یہ کوئز اپنے دوستوں کو بھیجیں، اور روز نئے سوالوں کے لیے چینل سبسکرائب کریں۔",
+         "SUBSCRIBE  •  SHARE")
 FOOTER = ("\n\nDimagh Lagao (@DimaghLagaoQuiz): roz naye Islamic Quiz, GK Quiz, Paheliyan aur Amazing Facts! Channel subscribe karein 🔔\n\n"
           "#urdu #gkquiz #pakistan #paheliyan #shorts")
 TAGS = ["gk quiz in urdu", "general knowledge urdu", "urdu quiz", "pakistan quiz", "gk questions", "paheliyan",
@@ -61,7 +63,7 @@ def make(main_module):
     M = main_module
     kids.M = main_module
     kids.STYLE.update(voice=VOICE, palettes=PALETTES, long_info=LONG_INFO, play="SHURU KAREIN!",
-                      footer=FOOTER, round_lines=True)
+                      footer=FOOTER, round_lines=True, outro=OUTRO)
     kids.ROUND_SECONDS = 13.0  # Urdu needs time to be spoken at a natural speed
     return pick
 
