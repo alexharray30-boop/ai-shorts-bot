@@ -222,8 +222,8 @@ def make_long(main_module, workdir, final, history):
         y += 10
     img.convert("RGB").save(final.with_suffix(".jpg"), quality=92)
     questions = "\n".join(ln for ln in meta["description"].splitlines() if ln.startswith("❓"))
-    n = sum(1 for x in history if x.get("format") == "geo_long") + 1
-    meta.update(format="geo_long", long=True, made_for_kids=False, channel="geo", lang="en", category="27",
+    n = sum(1 for x in history if x.get("format") == "geo_long8") + 1
+    meta.update(format="geo_long8", long=True, made_for_kids=False, channel="geo", lang="en", category="27",
                 title=f"World Geography Quiz 🌍 {LONG_ROUNDS} Questions - Capitals, Countries & Currencies (Part {n})"[:100],
                 description=(f"{LONG_ROUNDS} world geography trivia questions: capital cities, countries, currencies and continents. "
                              "Pause, guess, and comment your score!\n\n" + questions[:3500] +

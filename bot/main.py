@@ -158,7 +158,7 @@ def hours_since_last_upload(yt, history):
     return (dt.datetime.now(dt.timezone.utc) - latest).total_seconds() / 3600
 
 
-LONG_FORMATS = ("deen_long", "islami_long8", "qaida_long8", "pkfacts_long", "lafzi_long", "verse_long", "geo_long")
+LONG_FORMATS = ("deen_long", "islami_long8", "qaida_long8", "pkfacts_long", "lafzi_long", "verse_long", "geo_long8")
 
 
 def latest_long_link(only=None):

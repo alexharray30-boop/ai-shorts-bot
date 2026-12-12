@@ -5,7 +5,7 @@ import json
 import pathlib
 import sys
 
-LONG = ("deen_long", "islami_long8", "qaida_long8", "pkfacts_long", "lafzi_long", "verse_long", "geo_long")
+LONG = ("deen_long", "islami_long8", "qaida_long8", "pkfacts_long", "lafzi_long", "verse_long", "geo_long8")
 p = pathlib.Path(sys.argv[1])
 hist = json.loads(p.read_text(encoding="utf-8")) if p.exists() else []
 now = dt.datetime.now(dt.timezone.utc)
